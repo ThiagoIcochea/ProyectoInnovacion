@@ -1000,4 +1000,89 @@ input[type="number"] {
   .budget-group {
     grid-template-columns: 1fr;
   }
+
+
 }
+
+.provider-dashboard {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+
+.page-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 1rem;
+
+  span {
+    color: #60a5fa;
+    font-weight: 800;
+    text-transform: uppercase;
+    font-size: 0.8rem;
+  }
+
+  h1 {
+    color: #e5e7eb;
+    margin: 0.35rem 0;
+    font-size: 2rem;
+  }
+
+  p {
+    color: #9ca3af;
+    margin: 0;
+  }
+}
+
+
+
+.metrics-grid {
+
+  display: grid;
+
+  grid-template-columns: repeat(3, 1fr);
+
+  gap: 1.5rem;
+
+}
+
+
+.metric-card {
+  background: #1e293b;
+  border: 1px solid #374151;
+  border-radius: 16px;
+  box-shadow: 0 16px 40px rgba(2, 6, 23, 0.22);
+}
+
+.metric-card {
+  padding: 1.4rem;
+
+  strong {
+    display: block;
+    color: #e5e7eb;
+    font-size: 2rem;
+    margin: 1.25rem 0 0.4rem;
+  }
+
+  p {
+    color: #22c55e;
+    margin: 0;
+    font-size: 0.9rem;
+  }
+}
+
+.export-btn {
+  min-height: 40px;
+  border: 1px solid #2563eb;
+  border-radius: 10px;
+  background: #2563eb;
+  color: #fff;
+  font-weight: 800;
+  padding: 0 1rem;
+  cursor: pointer;
+}
+
+
+
