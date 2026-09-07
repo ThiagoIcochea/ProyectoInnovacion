@@ -276957,3 +276957,239 @@ Hibernate: select p1_0.id_proveedor,p1_0.api_tipo,p1_0.api_token,p1_0.api_url,p1
 Hibernate: select u1_0.id_usuario,u1_0.apellidos,u1_0.correo,u1_0.direccion,u1_0.estado,u1_0.fecha_registro,u1_0.foto_perfil,u1_0.nombres,u1_0.password,r1_0.id_rol,r1_0.nombre,u1_0.telefono,u1_0.whatsapp from usuarios u1_0 left join roles r1_0 on r1_0.id_rol=u1_0.id_rol where u1_0.id_usuario=?
 Hibernate: select la1_0.id_log,la1_0.codigo_respuesta,la1_0.descripcion,la1_0.endpoint,la1_0.estado,la1_0.fecha,la1_0.metodo_http,la1_0.id_proveedor,la1_0.tiempo_respuesta_ms from logs_api la1_0 left join proveedores p1_0 on p1_0.id_proveedor=la1_0.id_proveedor where p1_0.id_proveedor=? order by la1_0.fecha desc limit ?
 Hibernate: select p1_0.id_proveedor,p1_0.api_tipo,p1_0.api_token,p1_0.api_url,p1_0.descripcion,p1_0.estado,p1_0.estado_api,p1_0.fecha_registro,p1_0.razon_social,p1_0.ruc,u1_0.id_usuario,u1_0.apellidos,u1_0.correo,u1_0.direccion,u1_0.estado,u1_0.fecha_registro,u1_0.foto_perfil,u1_0.nombres,u1_0.password,r1_0.id_rol,r1_0.nombre,u1_0.telefono,u1_0.whatsapp from proveedores p1_0 left join usuarios u1_0 on u1_0.id_usuario=p1_0.id_usuario left join roles r1_0 on r1_0.id_rol=u1_0.id_rol where p1_0.id_proveedor=?
+org.springframework.web.client.ResourceAccessException: I/O error on GET request for "http://api12": api12
+	at org.springframework.web.client.RestTemplate.createResourceAccessException(RestTemplate.java:926)
+	at org.springframework.web.client.RestTemplate.doExecute(RestTemplate.java:906)
+	at org.springframework.web.client.RestTemplate.execute(RestTemplate.java:801)
+	at org.springframework.web.client.RestTemplate.exchange(RestTemplate.java:683)
+	at com.nethink.b2b.service.SyncCatalogoService.consumirRest(SyncCatalogoService.java:110)
+	at com.nethink.b2b.service.SyncCatalogoService.sincronizarProveedor(SyncCatalogoService.java:75)
+	at com.nethink.b2b.service.CatalogoSchedulerService.sincronizarCatalogos(CatalogoSchedulerService.java:78)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(Unknown Source)
+	at java.base/java.lang.reflect.Method.invoke(Unknown Source)
+	at org.springframework.scheduling.support.ScheduledMethodRunnable.runInternal(ScheduledMethodRunnable.java:130)
+	at org.springframework.scheduling.support.ScheduledMethodRunnable.lambda$run$2(ScheduledMethodRunnable.java:124)
+	at io.micrometer.observation.Observation.observe(Observation.java:498)
+	at org.springframework.scheduling.support.ScheduledMethodRunnable.run(ScheduledMethodRunnable.java:124)
+	at org.springframework.scheduling.config.Task$OutcomeTrackingRunnable.run(Task.java:87)
+	at org.springframework.scheduling.support.DelegatingErrorHandlingRunnable.run(DelegatingErrorHandlingRunnable.java:54)
+	at java.base/java.util.concurrent.Executors$RunnableAdapter.call(Unknown Source)
+	at java.base/java.util.concurrent.FutureTask.runAndReset(Unknown Source)
+	at java.base/java.util.concurrent.ScheduledThreadPoolExecutor$ScheduledFutureTask.run(Unknown Source)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(Unknown Source)
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(Unknown Source)
+	at java.base/java.lang.Thread.run(Unknown Source)
+Caused by: java.net.UnknownHostException: api12
+	at java.base/sun.nio.ch.NioSocketImpl.connect(Unknown Source)
+	at java.base/java.net.Socket.connect(Unknown Source)
+	at java.base/java.net.Socket.connect(Unknown Source)
+	at java.base/sun.net.NetworkClient.doConnect(Unknown Source)
+	at java.base/sun.net.www.http.HttpClient.openServer(Unknown Source)
+	at java.base/sun.net.www.http.HttpClient.openServer(Unknown Source)
+	at java.base/sun.net.www.http.HttpClient.<init>(Unknown Source)
+	at java.base/sun.net.www.http.HttpClient.New(Unknown Source)
+	at java.base/sun.net.www.http.HttpClient.New(Unknown Source)
+	at java.base/sun.net.www.protocol.http.HttpURLConnection.getNewHttpClient(Unknown Source)
+	at java.base/sun.net.www.protocol.http.HttpURLConnection.plainConnect0(Unknown Source)
+	at java.base/sun.net.www.protocol.http.HttpURLConnection.plainConnect(Unknown Source)
+	at java.base/sun.net.www.protocol.http.HttpURLConnection.connect(Unknown Source)
+	at org.springframework.http.client.SimpleClientHttpRequest.executeInternal(SimpleClientHttpRequest.java:79)
+	at org.springframework.http.client.AbstractStreamingClientHttpRequest.executeInternal(AbstractStreamingClientHttpRequest.java:88)
+	at org.springframework.http.client.AbstractClientHttpRequest.execute(AbstractClientHttpRequest.java:81)
+	at org.springframework.web.client.RestTemplate.doExecute(RestTemplate.java:900)
+	... 19 more
+Sincronizacion completada
+
+Proveedor: Mainsoft
+API: http://api13
+Tipo API: REST
+Conectando con proveedor: Mainsoft
+2026-09-06T20:06:42.266-05:00 DEBUG 28436 --- [b2b] [   scheduling-1] o.s.web.client.RestTemplate              : HTTP GET http://api13
+2026-09-06T20:06:42.268-05:00 DEBUG 28436 --- [b2b] [   scheduling-1] o.s.web.client.RestTemplate              : Accept=[application/json, application/*+json]
+No se pudo conectar con proveedor: Mainsoft
+Hibernate: select p1_0.id_proveedor,p1_0.api_tipo,p1_0.api_token,p1_0.api_url,p1_0.descripcion,p1_0.estado,p1_0.estado_api,p1_0.fecha_registro,p1_0.razon_social,p1_0.ruc,p1_0.id_usuario from proveedores p1_0 left join usuarios u1_0 on u1_0.id_usuario=p1_0.id_usuario where u1_0.correo=?
+Hibernate: select u1_0.id_usuario,u1_0.apellidos,u1_0.correo,u1_0.direccion,u1_0.estado,u1_0.fecha_registro,u1_0.foto_perfil,u1_0.nombres,u1_0.password,r1_0.id_rol,r1_0.nombre,u1_0.telefono,u1_0.whatsapp from usuarios u1_0 left join roles r1_0 on r1_0.id_rol=u1_0.id_rol where u1_0.id_usuario=?
+2026-09-06T20:06:46.046-05:00 DEBUG 28436 --- [b2b] [   scheduling-1] o.s.web.client.RestTemplate              : HTTP GET http://api13
+2026-09-06T20:06:46.046-05:00 DEBUG 28436 --- [b2b] [   scheduling-1] o.s.web.client.RestTemplate              : Accept=[text/plain, application/json, application/*+json, */*]
+Hibernate: insert into logs_api (codigo_respuesta,descripcion,endpoint,estado,fecha,metodo_http,id_proveedor,tiempo_respuesta_ms) values (?,?,?,?,?,?,?,?)
+Hibernate: select p1_0.id_proveedor,p1_0.api_tipo,p1_0.api_token,p1_0.api_url,p1_0.descripcion,p1_0.estado,p1_0.estado_api,p1_0.fecha_registro,p1_0.razon_social,p1_0.ruc,u1_0.id_usuario,u1_0.apellidos,u1_0.correo,u1_0.direccion,u1_0.estado,u1_0.fecha_registro,u1_0.foto_perfil,u1_0.nombres,u1_0.password,r1_0.id_rol,r1_0.nombre,u1_0.telefono,u1_0.whatsapp from proveedores p1_0 left join usuarios u1_0 on u1_0.id_usuario=p1_0.id_usuario left join roles r1_0 on r1_0.id_rol=u1_0.id_rol where p1_0.id_proveedor=?
+Hibernate: select p1_0.id_proveedor,p1_0.api_tipo,p1_0.api_token,p1_0.api_url,p1_0.descripcion,p1_0.estado,p1_0.estado_api,p1_0.fecha_registro,p1_0.razon_social,p1_0.ruc,p1_0.id_usuario from proveedores p1_0 left join usuarios u1_0 on u1_0.id_usuario=p1_0.id_usuario where u1_0.correo=?
+Hibernate: select u1_0.id_usuario,u1_0.apellidos,u1_0.correo,u1_0.direccion,u1_0.estado,u1_0.fecha_registro,u1_0.foto_perfil,u1_0.nombres,u1_0.password,r1_0.id_rol,r1_0.nombre,u1_0.telefono,u1_0.whatsapp from usuarios u1_0 left join roles r1_0 on r1_0.id_rol=u1_0.id_rol where u1_0.id_usuario=?
+Hibernate: select la1_0.id_log,la1_0.codigo_respuesta,la1_0.descripcion,la1_0.endpoint,la1_0.estado,la1_0.fecha,la1_0.metodo_http,la1_0.id_proveedor,la1_0.tiempo_respuesta_ms from logs_api la1_0 left join proveedores p1_0 on p1_0.id_proveedor=la1_0.id_proveedor where p1_0.id_proveedor=? order by la1_0.fecha desc limit ?
+Hibernate: select p1_0.id_proveedor,p1_0.api_tipo,p1_0.api_token,p1_0.api_url,p1_0.descripcion,p1_0.estado,p1_0.estado_api,p1_0.fecha_registro,p1_0.razon_social,p1_0.ruc,u1_0.id_usuario,u1_0.apellidos,u1_0.correo,u1_0.direccion,u1_0.estado,u1_0.fecha_registro,u1_0.foto_perfil,u1_0.nombres,u1_0.password,r1_0.id_rol,r1_0.nombre,u1_0.telefono,u1_0.whatsapp from proveedores p1_0 left join usuarios u1_0 on u1_0.id_usuario=p1_0.id_usuario left join roles r1_0 on r1_0.id_rol=u1_0.id_rol where p1_0.id_proveedor=?
+org.springframework.web.client.ResourceAccessException: I/O error on GET request for "http://api13": api13
+	at org.springframework.web.client.RestTemplate.createResourceAccessException(RestTemplate.java:926)
+	at org.springframework.web.client.RestTemplate.doExecute(RestTemplate.java:906)
+	at org.springframework.web.client.RestTemplate.execute(RestTemplate.java:801)
+	at org.springframework.web.client.RestTemplate.exchange(RestTemplate.java:683)
+	at com.nethink.b2b.service.SyncCatalogoService.consumirRest(SyncCatalogoService.java:110)
+	at com.nethink.b2b.service.SyncCatalogoService.sincronizarProveedor(SyncCatalogoService.java:75)
+	at com.nethink.b2b.service.CatalogoSchedulerService.sincronizarCatalogos(CatalogoSchedulerService.java:78)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(Unknown Source)
+	at java.base/java.lang.reflect.Method.invoke(Unknown Source)
+	at org.springframework.scheduling.support.ScheduledMethodRunnable.runInternal(ScheduledMethodRunnable.java:130)
+	at org.springframework.scheduling.support.ScheduledMethodRunnable.lambda$run$2(ScheduledMethodRunnable.java:124)
+	at io.micrometer.observation.Observation.observe(Observation.java:498)
+	at org.springframework.scheduling.support.ScheduledMethodRunnable.run(ScheduledMethodRunnable.java:124)
+	at org.springframework.scheduling.config.Task$OutcomeTrackingRunnable.run(Task.java:87)
+	at org.springframework.scheduling.support.DelegatingErrorHandlingRunnable.run(DelegatingErrorHandlingRunnable.java:54)
+	at java.base/java.util.concurrent.Executors$RunnableAdapter.call(Unknown Source)
+	at java.base/java.util.concurrent.FutureTask.runAndReset(Unknown Source)
+	at java.base/java.util.concurrent.ScheduledThreadPoolExecutor$ScheduledFutureTask.run(Unknown Source)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(Unknown Source)
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(Unknown Source)
+	at java.base/java.lang.Thread.run(Unknown Source)
+Caused by: java.net.UnknownHostException: api13
+	at java.base/sun.nio.ch.NioSocketImpl.connect(Unknown Source)
+	at java.base/java.net.Socket.connect(Unknown Source)
+	at java.base/java.net.Socket.connect(Unknown Source)
+	at java.base/sun.net.NetworkClient.doConnect(Unknown Source)
+	at java.base/sun.net.www.http.HttpClient.openServer(Unknown Source)
+	at java.base/sun.net.www.http.HttpClient.openServer(Unknown Source)
+	at java.base/sun.net.www.http.HttpClient.<init>(Unknown Source)
+	at java.base/sun.net.www.http.HttpClient.New(Unknown Source)
+	at java.base/sun.net.www.http.HttpClient.New(Unknown Source)
+	at java.base/sun.net.www.protocol.http.HttpURLConnection.getNewHttpClient(Unknown Source)
+	at java.base/sun.net.www.protocol.http.HttpURLConnection.plainConnect0(Unknown Source)
+	at java.base/sun.net.www.protocol.http.HttpURLConnection.plainConnect(Unknown Source)
+	at java.base/sun.net.www.protocol.http.HttpURLConnection.connect(Unknown Source)
+	at org.springframework.http.client.SimpleClientHttpRequest.executeInternal(SimpleClientHttpRequest.java:79)
+	at org.springframework.http.client.AbstractStreamingClientHttpRequest.executeInternal(AbstractStreamingClientHttpRequest.java:88)
+	at org.springframework.http.client.AbstractClientHttpRequest.execute(AbstractClientHttpRequest.java:81)
+	at org.springframework.web.client.RestTemplate.doExecute(RestTemplate.java:900)
+	... 19 more
+Sincronizacion completada
+
+Proveedor: Idata
+API: http://api14
+Tipo API: REST
+Conectando con proveedor: Idata
+2026-09-06T20:06:50.380-05:00 DEBUG 28436 --- [b2b] [   scheduling-1] o.s.web.client.RestTemplate              : HTTP GET http://api14
+2026-09-06T20:06:50.381-05:00 DEBUG 28436 --- [b2b] [   scheduling-1] o.s.web.client.RestTemplate              : Accept=[application/json, application/*+json]
+No se pudo conectar con proveedor: Idata
+Hibernate: select p1_0.id_proveedor,p1_0.api_tipo,p1_0.api_token,p1_0.api_url,p1_0.descripcion,p1_0.estado,p1_0.estado_api,p1_0.fecha_registro,p1_0.razon_social,p1_0.ruc,p1_0.id_usuario from proveedores p1_0 left join usuarios u1_0 on u1_0.id_usuario=p1_0.id_usuario where u1_0.correo=?
+Hibernate: select u1_0.id_usuario,u1_0.apellidos,u1_0.correo,u1_0.direccion,u1_0.estado,u1_0.fecha_registro,u1_0.foto_perfil,u1_0.nombres,u1_0.password,r1_0.id_rol,r1_0.nombre,u1_0.telefono,u1_0.whatsapp from usuarios u1_0 left join roles r1_0 on r1_0.id_rol=u1_0.id_rol where u1_0.id_usuario=?
+2026-09-06T20:06:54.174-05:00 DEBUG 28436 --- [b2b] [   scheduling-1] o.s.web.client.RestTemplate              : HTTP GET http://api14
+2026-09-06T20:06:54.188-05:00 DEBUG 28436 --- [b2b] [   scheduling-1] o.s.web.client.RestTemplate              : Accept=[text/plain, application/json, application/*+json, */*]
+Hibernate: insert into logs_api (codigo_respuesta,descripcion,endpoint,estado,fecha,metodo_http,id_proveedor,tiempo_respuesta_ms) values (?,?,?,?,?,?,?,?)
+Hibernate: select p1_0.id_proveedor,p1_0.api_tipo,p1_0.api_token,p1_0.api_url,p1_0.descripcion,p1_0.estado,p1_0.estado_api,p1_0.fecha_registro,p1_0.razon_social,p1_0.ruc,u1_0.id_usuario,u1_0.apellidos,u1_0.correo,u1_0.direccion,u1_0.estado,u1_0.fecha_registro,u1_0.foto_perfil,u1_0.nombres,u1_0.password,r1_0.id_rol,r1_0.nombre,u1_0.telefono,u1_0.whatsapp from proveedores p1_0 left join usuarios u1_0 on u1_0.id_usuario=p1_0.id_usuario left join roles r1_0 on r1_0.id_rol=u1_0.id_rol where p1_0.id_proveedor=?
+Hibernate: select p1_0.id_proveedor,p1_0.api_tipo,p1_0.api_token,p1_0.api_url,p1_0.descripcion,p1_0.estado,p1_0.estado_api,p1_0.fecha_registro,p1_0.razon_social,p1_0.ruc,p1_0.id_usuario from proveedores p1_0 left join usuarios u1_0 on u1_0.id_usuario=p1_0.id_usuario where u1_0.correo=?
+Hibernate: select u1_0.id_usuario,u1_0.apellidos,u1_0.correo,u1_0.direccion,u1_0.estado,u1_0.fecha_registro,u1_0.foto_perfil,u1_0.nombres,u1_0.password,r1_0.id_rol,r1_0.nombre,u1_0.telefono,u1_0.whatsapp from usuarios u1_0 left join roles r1_0 on r1_0.id_rol=u1_0.id_rol where u1_0.id_usuario=?
+Hibernate: select la1_0.id_log,la1_0.codigo_respuesta,la1_0.descripcion,la1_0.endpoint,la1_0.estado,la1_0.fecha,la1_0.metodo_http,la1_0.id_proveedor,la1_0.tiempo_respuesta_ms from logs_api la1_0 left join proveedores p1_0 on p1_0.id_proveedor=la1_0.id_proveedor where p1_0.id_proveedor=? order by la1_0.fecha desc limit ?
+Hibernate: select p1_0.id_proveedor,p1_0.api_tipo,p1_0.api_token,p1_0.api_url,p1_0.descripcion,p1_0.estado,p1_0.estado_api,p1_0.fecha_registro,p1_0.razon_social,p1_0.ruc,u1_0.id_usuario,u1_0.apellidos,u1_0.correo,u1_0.direccion,u1_0.estado,u1_0.fecha_registro,u1_0.foto_perfil,u1_0.nombres,u1_0.password,r1_0.id_rol,r1_0.nombre,u1_0.telefono,u1_0.whatsapp from proveedores p1_0 left join usuarios u1_0 on u1_0.id_usuario=p1_0.id_usuario left join roles r1_0 on r1_0.id_rol=u1_0.id_rol where p1_0.id_proveedor=?
+org.springframework.web.client.ResourceAccessException: I/O error on GET request for "http://api14": api14
+	at org.springframework.web.client.RestTemplate.createResourceAccessException(RestTemplate.java:926)
+	at org.springframework.web.client.RestTemplate.doExecute(RestTemplate.java:906)
+	at org.springframework.web.client.RestTemplate.execute(RestTemplate.java:801)
+	at org.springframework.web.client.RestTemplate.exchange(RestTemplate.java:683)
+	at com.nethink.b2b.service.SyncCatalogoService.consumirRest(SyncCatalogoService.java:110)
+	at com.nethink.b2b.service.SyncCatalogoService.sincronizarProveedor(SyncCatalogoService.java:75)
+	at com.nethink.b2b.service.CatalogoSchedulerService.sincronizarCatalogos(CatalogoSchedulerService.java:78)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(Unknown Source)
+	at java.base/java.lang.reflect.Method.invoke(Unknown Source)
+	at org.springframework.scheduling.support.ScheduledMethodRunnable.runInternal(ScheduledMethodRunnable.java:130)
+	at org.springframework.scheduling.support.ScheduledMethodRunnable.lambda$run$2(ScheduledMethodRunnable.java:124)
+	at io.micrometer.observation.Observation.observe(Observation.java:498)
+	at org.springframework.scheduling.support.ScheduledMethodRunnable.run(ScheduledMethodRunnable.java:124)
+	at org.springframework.scheduling.config.Task$OutcomeTrackingRunnable.run(Task.java:87)
+	at org.springframework.scheduling.support.DelegatingErrorHandlingRunnable.run(DelegatingErrorHandlingRunnable.java:54)
+	at java.base/java.util.concurrent.Executors$RunnableAdapter.call(Unknown Source)
+	at java.base/java.util.concurrent.FutureTask.runAndReset(Unknown Source)
+	at java.base/java.util.concurrent.ScheduledThreadPoolExecutor$ScheduledFutureTask.run(Unknown Source)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(Unknown Source)
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(Unknown Source)
+	at java.base/java.lang.Thread.run(Unknown Source)
+Caused by: java.net.UnknownHostException: api14
+	at java.base/sun.nio.ch.NioSocketImpl.connect(Unknown Source)
+	at java.base/java.net.Socket.connect(Unknown Source)
+	at java.base/java.net.Socket.connect(Unknown Source)
+	at java.base/sun.net.NetworkClient.doConnect(Unknown Source)
+	at java.base/sun.net.www.http.HttpClient.openServer(Unknown Source)
+	at java.base/sun.net.www.http.HttpClient.openServer(Unknown Source)
+	at java.base/sun.net.www.http.HttpClient.<init>(Unknown Source)
+	at java.base/sun.net.www.http.HttpClient.New(Unknown Source)
+	at java.base/sun.net.www.http.HttpClient.New(Unknown Source)
+	at java.base/sun.net.www.protocol.http.HttpURLConnection.getNewHttpClient(Unknown Source)
+	at java.base/sun.net.www.protocol.http.HttpURLConnection.plainConnect0(Unknown Source)
+	at java.base/sun.net.www.protocol.http.HttpURLConnection.plainConnect(Unknown Source)
+	at java.base/sun.net.www.protocol.http.HttpURLConnection.connect(Unknown Source)
+	at org.springframework.http.client.SimpleClientHttpRequest.executeInternal(SimpleClientHttpRequest.java:79)
+	at org.springframework.http.client.AbstractStreamingClientHttpRequest.executeInternal(AbstractStreamingClientHttpRequest.java:88)
+	at org.springframework.http.client.AbstractClientHttpRequest.execute(AbstractClientHttpRequest.java:81)
+	at org.springframework.web.client.RestTemplate.doExecute(RestTemplate.java:900)
+	... 19 more
+Sincronizacion completada
+
+Proveedor: Novatronic
+API: http://api15
+Tipo API: REST
+Conectando con proveedor: Novatronic
+2026-09-06T20:06:58.602-05:00 DEBUG 28436 --- [b2b] [   scheduling-1] o.s.web.client.RestTemplate              : HTTP GET http://api15
+2026-09-06T20:06:58.602-05:00 DEBUG 28436 --- [b2b] [   scheduling-1] o.s.web.client.RestTemplate              : Accept=[application/json, application/*+json]
+No se pudo conectar con proveedor: Novatronic
+Hibernate: select p1_0.id_proveedor,p1_0.api_tipo,p1_0.api_token,p1_0.api_url,p1_0.descripcion,p1_0.estado,p1_0.estado_api,p1_0.fecha_registro,p1_0.razon_social,p1_0.ruc,p1_0.id_usuario from proveedores p1_0 left join usuarios u1_0 on u1_0.id_usuario=p1_0.id_usuario where u1_0.correo=?
+Hibernate: select u1_0.id_usuario,u1_0.apellidos,u1_0.correo,u1_0.direccion,u1_0.estado,u1_0.fecha_registro,u1_0.foto_perfil,u1_0.nombres,u1_0.password,r1_0.id_rol,r1_0.nombre,u1_0.telefono,u1_0.whatsapp from usuarios u1_0 left join roles r1_0 on r1_0.id_rol=u1_0.id_rol where u1_0.id_usuario=?
+2026-09-06T20:07:02.389-05:00 DEBUG 28436 --- [b2b] [   scheduling-1] o.s.web.client.RestTemplate              : HTTP GET http://api15
+2026-09-06T20:07:02.419-05:00 DEBUG 28436 --- [b2b] [   scheduling-1] o.s.web.client.RestTemplate              : Accept=[text/plain, application/json, application/*+json, */*]
+Hibernate: insert into logs_api (codigo_respuesta,descripcion,endpoint,estado,fecha,metodo_http,id_proveedor,tiempo_respuesta_ms) values (?,?,?,?,?,?,?,?)
+Hibernate: select p1_0.id_proveedor,p1_0.api_tipo,p1_0.api_token,p1_0.api_url,p1_0.descripcion,p1_0.estado,p1_0.estado_api,p1_0.fecha_registro,p1_0.razon_social,p1_0.ruc,u1_0.id_usuario,u1_0.apellidos,u1_0.correo,u1_0.direccion,u1_0.estado,u1_0.fecha_registro,u1_0.foto_perfil,u1_0.nombres,u1_0.password,r1_0.id_rol,r1_0.nombre,u1_0.telefono,u1_0.whatsapp from proveedores p1_0 left join usuarios u1_0 on u1_0.id_usuario=p1_0.id_usuario left join roles r1_0 on r1_0.id_rol=u1_0.id_rol where p1_0.id_proveedor=?
+Hibernate: select p1_0.id_proveedor,p1_0.api_tipo,p1_0.api_token,p1_0.api_url,p1_0.descripcion,p1_0.estado,p1_0.estado_api,p1_0.fecha_registro,p1_0.razon_social,p1_0.ruc,p1_0.id_usuario from proveedores p1_0 left join usuarios u1_0 on u1_0.id_usuario=p1_0.id_usuario where u1_0.correo=?
+Hibernate: select u1_0.id_usuario,u1_0.apellidos,u1_0.correo,u1_0.direccion,u1_0.estado,u1_0.fecha_registro,u1_0.foto_perfil,u1_0.nombres,u1_0.password,r1_0.id_rol,r1_0.nombre,u1_0.telefono,u1_0.whatsapp from usuarios u1_0 left join roles r1_0 on r1_0.id_rol=u1_0.id_rol where u1_0.id_usuario=?
+Hibernate: select la1_0.id_log,la1_0.codigo_respuesta,la1_0.descripcion,la1_0.endpoint,la1_0.estado,la1_0.fecha,la1_0.metodo_http,la1_0.id_proveedor,la1_0.tiempo_respuesta_ms from logs_api la1_0 left join proveedores p1_0 on p1_0.id_proveedor=la1_0.id_proveedor where p1_0.id_proveedor=? order by la1_0.fecha desc limit ?
+Hibernate: select p1_0.id_proveedor,p1_0.api_tipo,p1_0.api_token,p1_0.api_url,p1_0.descripcion,p1_0.estado,p1_0.estado_api,p1_0.fecha_registro,p1_0.razon_social,p1_0.ruc,u1_0.id_usuario,u1_0.apellidos,u1_0.correo,u1_0.direccion,u1_0.estado,u1_0.fecha_registro,u1_0.foto_perfil,u1_0.nombres,u1_0.password,r1_0.id_rol,r1_0.nombre,u1_0.telefono,u1_0.whatsapp from proveedores p1_0 left join usuarios u1_0 on u1_0.id_usuario=p1_0.id_usuario left join roles r1_0 on r1_0.id_rol=u1_0.id_rol where p1_0.id_proveedor=?
+org.springframework.web.client.ResourceAccessException: I/O error on GET request for "http://api15": api15
+	at org.springframework.web.client.RestTemplate.createResourceAccessException(RestTemplate.java:926)
+	at org.springframework.web.client.RestTemplate.doExecute(RestTemplate.java:906)
+	at org.springframework.web.client.RestTemplate.execute(RestTemplate.java:801)
+	at org.springframework.web.client.RestTemplate.exchange(RestTemplate.java:683)
+	at com.nethink.b2b.service.SyncCatalogoService.consumirRest(SyncCatalogoService.java:110)
+	at com.nethink.b2b.service.SyncCatalogoService.sincronizarProveedor(SyncCatalogoService.java:75)
+	at com.nethink.b2b.service.CatalogoSchedulerService.sincronizarCatalogos(CatalogoSchedulerService.java:78)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(Unknown Source)
+	at java.base/java.lang.reflect.Method.invoke(Unknown Source)
+	at org.springframework.scheduling.support.ScheduledMethodRunnable.runInternal(ScheduledMethodRunnable.java:130)
+	at org.springframework.scheduling.support.ScheduledMethodRunnable.lambda$run$2(ScheduledMethodRunnable.java:124)
+	at io.micrometer.observation.Observation.observe(Observation.java:498)
+	at org.springframework.scheduling.support.ScheduledMethodRunnable.run(ScheduledMethodRunnable.java:124)
+	at org.springframework.scheduling.config.Task$OutcomeTrackingRunnable.run(Task.java:87)
+	at org.springframework.scheduling.support.DelegatingErrorHandlingRunnable.run(DelegatingErrorHandlingRunnable.java:54)
+	at java.base/java.util.concurrent.Executors$RunnableAdapter.call(Unknown Source)
+	at java.base/java.util.concurrent.FutureTask.runAndReset(Unknown Source)
+	at java.base/java.util.concurrent.ScheduledThreadPoolExecutor$ScheduledFutureTask.run(Unknown Source)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(Unknown Source)
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(Unknown Source)
+	at java.base/java.lang.Thread.run(Unknown Source)
+Caused by: java.net.UnknownHostException: api15
+	at java.base/sun.nio.ch.NioSocketImpl.connect(Unknown Source)
+	at java.base/java.net.Socket.connect(Unknown Source)
+	at java.base/java.net.Socket.connect(Unknown Source)
+	at java.base/sun.net.NetworkClient.doConnect(Unknown Source)
+	at java.base/sun.net.www.http.HttpClient.openServer(Unknown Source)
+	at java.base/sun.net.www.http.HttpClient.openServer(Unknown Source)
+	at java.base/sun.net.www.http.HttpClient.<init>(Unknown Source)
+	at java.base/sun.net.www.http.HttpClient.New(Unknown Source)
+	at java.base/sun.net.www.http.HttpClient.New(Unknown Source)
+	at java.base/sun.net.www.protocol.http.HttpURLConnection.getNewHttpClient(Unknown Source)
+	at java.base/sun.net.www.protocol.http.HttpURLConnection.plainConnect0(Unknown Source)
+	at java.base/sun.net.www.protocol.http.HttpURLConnection.plainConnect(Unknown Source)
+	at java.base/sun.net.www.protocol.http.HttpURLConnection.connect(Unknown Source)
+	at org.springframework.http.client.SimpleClientHttpRequest.executeInternal(SimpleClientHttpRequest.java:79)
+	at org.springframework.http.client.AbstractStreamingClientHttpRequest.executeInternal(AbstractStreamingClientHttpRequest.java:88)
+	at org.springframework.http.client.AbstractClientHttpRequest.execute(AbstractClientHttpRequest.java:81)
+	at org.springframework.web.client.RestTemplate.doExecute(RestTemplate.java:900)
+	... 19 more
+Sincronizacion completada
+
+Proveedor: Kyndryl
+API: http://api16
+Tipo API: REST
+Conectando con proveedor: Kyndryl
+2026-09-06T20:07:06.854-05:00 DEBUG 28436 --- [b2b] [   scheduling-1] o.s.web.client.RestTemplate              : HTTP GET http://api16
+2026-09-06T20:07:06.856-05:00 DEBUG 28436 --- [b2b] [   scheduling-1] o.s.web.client.RestTemplate              : Accept=[application/json, application/*+json]
+No se pudo conectar con proveedor: Kyndryl
+Hibernate: select p1_0.id_proveedor,p1_0.api_tipo,p1_0.api_token,p1_0.api_url,p1_0.descripcion,p1_0.estado,p1_0.estado_api,p1_0.fecha_registro,p1_0.razon_social,p1_0.ruc,p1_0.id_usuario from proveedores p1_0 left join usuarios u1_0 on u1_0.id_usuario=p1_0.id_usuario where u1_0.correo=?
+Hibernate: select u1_0.id_usuario,u1_0.apellidos,u1_0.correo,u1_0.direccion,u1_0.estado,u1_0.fecha_registro,u1_0.foto_perfil,u1_0.nombres,u1_0.password,r1_0.id_rol,r1_0.nombre,u1_0.telefono,u1_0.whatsapp from usuarios u1_0 left join roles r1_0 on r1_0.id_rol=u1_0.id_rol where u1_0.id_usuario=?
+2026-09-06T20:07:10.720-05:00 DEBUG 28436 --- [b2b] [   scheduling-1] o.s.web.client.RestTemplate              : HTTP GET http://api16
+2026-09-06T20:07:10.721-05:00 DEBUG 28436 --- [b2b] [   scheduling-1] o.s.web.client.RestTemplate              : Accept=[text/plain, application/json, application/*+json, */*]
+Hibernate: insert into logs_api (codigo_respuesta,descripcion,endpoint,estado,fecha,metodo_http,id_proveedor,tiempo_respuesta_ms) values (?,?,?,?,?,?,?,?)
+Hibernate: select p1_0.id_proveedor,p1_0.api_tipo,p1_0.api_token,p1_0.api_url,p1_0.descripcion,p1_0.estado,p1_0.estado_api,p1_0.fecha_registro,p1_0.razon_social,p1_0.ruc,u1_0.id_usuario,u1_0.apellidos,u1_0.correo,u1_0.direccion,u1_0.estado,u1_0.fecha_registro,u1_0.foto_perfil,u1_0.nombres,u1_0.password,r1_0.id_rol,r1_0.nombre,u1_0.telefono,u1_0.whatsapp from proveedores p1_0 left join usuarios u1_0 on u1_0.id_usuario=p1_0.id_usuario left join roles r1_0 on r1_0.id_rol=u1_0.id_rol where p1_0.id_proveedor=?
