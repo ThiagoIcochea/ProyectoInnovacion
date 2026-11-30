@@ -21,7 +21,20 @@
     </div>
   </section>
 
-  <div class="evaluation-grid" *ngIf="!loading && resumen">
+  <section class="evaluation-card state account-mismatch" *ngIf="!loading && resumen?.cuentaDistinta" role="alert">
+    <h2>Este pedido es de otra cuenta</h2>
+    <p>
+      La evaluación solo puede hacerla quien recibió el pedido:
+      <strong>{{ resumen?.correoPedido || 'la cuenta del cliente' }}</strong>.
+      Ahora estás con <strong>{{ correoActual }}</strong>.
+    </p>
+    <div class="state__actions">
+      <a routerLink="/app/dashboard" class="btn-ghost">Ir a mi inicio</a>
+      <button type="button" class="submit-btn submit-btn--inline" (click)="cambiarCuenta()">Iniciar sesión con otra cuenta</button>
+    </div>
+  </section>
+
+  <div class="evaluation-grid" *ngIf="!loading && resumen && !resumen.cuentaDistinta">
     <!-- Enviada ahora o ya evaluada antes -->
     <section class="evaluation-card done" *ngIf="enviada || resumen.evaluacion as ev">
       <div class="done__badge" aria-hidden="true">

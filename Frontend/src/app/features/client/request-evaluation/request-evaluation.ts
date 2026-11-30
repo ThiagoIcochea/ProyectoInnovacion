@@ -6,6 +6,7 @@ import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { APP_API_BASE_URL } from '../../../core/constants/app.constants';
 import { extractValidationMessage } from '../../../core/utils/form-validation';
+import { clearSession, saveReturnUrl } from '../../../core/auth/return-url';
 import { EvaluacionResponse, NotificationService } from './Notification.service';
 
 type Dimension = 'servicio' | 'calidad' | 'tiempo' | 'comunicacion';
@@ -20,6 +21,8 @@ interface ResumenEvaluacion {
   evaluada: boolean;
   puedeEvaluar: boolean;
   evaluacion: EvaluacionResponse | null;
+  cuentaDistinta?: boolean;
+  correoPedido?: string | null;
 }
 
 @Component({
@@ -83,6 +86,18 @@ export class RequestEvaluationComponent implements OnInit {
         this.cdr.detectChanges();
       }
     });
+  }
+
+  get correoActual(): string {
+    return localStorage.getItem('auth_user_email') || 'otra cuenta';
+  }
+
+  /** Cierra esta sesión y vuelve al login; tras entrar con el correo correcto regresa aquí. */
+  cambiarCuenta(): void {
+    const destino = `/app/requests/evaluation/${this.solicitudId}`;
+    clearSession();
+    saveReturnUrl(destino);
+    this.router.navigate(['/login'], { queryParams: { returnUrl: destino }, replaceUrl: true });
   }
 
   setRating(key: Dimension, valor: number): void {

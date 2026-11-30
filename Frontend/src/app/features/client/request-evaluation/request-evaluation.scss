@@ -356,3 +356,8 @@ blockquote {
 @media (prefers-reduced-motion: reduce) {
   .done__badge { animation: none; }
 }
+
+.account-mismatch {
+  border-left: 3px solid var(--theme-warning-text, #f59e0b);
+  p { overflow-wrap: anywhere; }
+}

@@ -68,7 +68,8 @@ public class EvaluacionService {
                 .orElseThrow(() -> new RuntimeException("La solicitud no existe."));
 
         if (sol.getUsuario() == null || !Objects.equals(usuario.getIdUsuario(), sol.getUsuario().getIdUsuario())) {
-            throw new RuntimeException("Solo el cliente que realizó la solicitud puede evaluarla.");
+            throw new RuntimeException("Este pedido pertenece a " + (sol.getUsuario() != null ? enmascarar(sol.getUsuario().getCorreo()) : "otra cuenta")
+                    + ". Inicia sesión con ese correo para evaluarlo.");
         }
         if (!EVALUABLES.contains(sol.getEstado())) {
             throw new RuntimeException("La solicitud se podrá evaluar cuando el pedido haya sido entregado.");
@@ -134,13 +135,21 @@ public class EvaluacionService {
         boolean esProveedor = sol.getProveedor() != null && sol.getProveedor().getUsuario() != null
                 && Objects.equals(sol.getProveedor().getUsuario().getIdUsuario(), usuario.getIdUsuario());
         if (!esDueno && !esAdmin && !esProveedor) {
-            throw new RuntimeException("No tienes acceso a esta solicitud.");
+            // Se abrió el enlace con otra cuenta: no se revela nada del pedido, solo a qué
+            // correo (enmascarado) llegó, para que la persona inicie sesión con esa cuenta.
+            Map<String, Object> ajena = new LinkedHashMap<>();
+            ajena.put("idSolicitud", sol.getIdSolicitud());
+            ajena.put("cuentaDistinta", true);
+            ajena.put("correoPedido", sol.getUsuario() != null ? enmascarar(sol.getUsuario().getCorreo()) : null);
+            ajena.put("puedeEvaluar", false);
+            return ajena;
         }
 
         Evaluacion ev = evaluacionRepository.findByIdSolicitud(idSolicitud).orElse(null);
         Map<String, Object> out = new LinkedHashMap<>();
         out.put("idSolicitud", sol.getIdSolicitud());
-        out.put("codigo", "RFQ-2026-" + String.format("%04d", sol.getIdSolicitud()));
+        out.put("codigo", "RFQ-" + (sol.getFechaCreacion() != null ? sol.getFechaCreacion().getYear() : java.time.Year.now().getValue()) + "-" + String.format("%04d", sol.getIdSolicitud()));
+        out.put("cuentaDistinta", false);
         out.put("proveedor", sol.getProveedor() != null ? sol.getProveedor().getRazonSocial() : null);
         out.put("total", sol.getTotal());
         out.put("estado", sol.getEstado() != null ? sol.getEstado().name() : null);
@@ -260,5 +269,14 @@ public class EvaluacionService {
         response.setComentario(e.getComentario());
         response.setFecha(e.getFecha());
         return response;
+    }
+
+    /** th***@gmail.com — suficiente para reconocer la cuenta sin exponer el correo completo. */
+    static String enmascarar(String correo) {
+        if (correo == null || !correo.contains("@")) return "otra cuenta";
+        String[] partes = correo.split("@", 2);
+        String local = partes[0];
+        String visible = local.length() <= 2 ? local.substring(0, 1) : local.substring(0, 2);
+        return visible + "***@" + partes[1];
     }
 }

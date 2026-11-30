@@ -494,6 +494,8 @@
 .validation-done {
   display: grid;
   gap: 0.25rem;
+  min-width: 0;
+  overflow-wrap: anywhere;
   margin-top: 1rem;
   padding: 0.9rem 1rem;
   border-radius: 12px;

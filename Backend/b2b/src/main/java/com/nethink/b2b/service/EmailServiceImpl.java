@@ -133,7 +133,7 @@ public class EmailServiceImpl implements EmailService {
                         </div>
                     </div>
                     """.formatted(
-                    "RFQ-2026"+solicitud.getIdSolicitud(),
+                    "RFQ-" + (solicitud.getFechaCreacion() != null ? solicitud.getFechaCreacion().getYear() : java.time.Year.now().getValue()) + "-" + String.format("%04d", solicitud.getIdSolicitud()),
                     solicitud.getTotal(),
                     solicitud.getUsuario().getNombres(),
                     solicitud.getUsuario().getApellidos()
@@ -202,7 +202,7 @@ public class EmailServiceImpl implements EmailService {
                     </div>
                  """.formatted(
                         solicitud.getUsuario().getNombres(),
-                        "RFQ-2026"+solicitud.getIdSolicitud(),
+                        "RFQ-" + (solicitud.getFechaCreacion() != null ? solicitud.getFechaCreacion().getYear() : java.time.Year.now().getValue()) + "-" + String.format("%04d", solicitud.getIdSolicitud()),
                         solicitud.getTotal(),
                         configService.getValor("APP_FRONTEND_ORIGIN") != null
                             ? configService.getValor("APP_FRONTEND_ORIGIN")
@@ -249,7 +249,7 @@ public class EmailServiceImpl implements EmailService {
                         </div>
                     </div>
                     """.formatted(
-                    "RFQ-2026"+solicitud.getIdSolicitud(),
+                    "RFQ-" + (solicitud.getFechaCreacion() != null ? solicitud.getFechaCreacion().getYear() : java.time.Year.now().getValue()) + "-" + String.format("%04d", solicitud.getIdSolicitud()),
                     solicitud.getUsuario() != null ? solicitud.getUsuario().getCorreo() : "Cliente",
                     descripcion,
                     evidenciaJson == null ? "Sin evidencia" : evidenciaJson

@@ -447,8 +447,13 @@
     margin-inline: 1rem;
   }
 
-  .detail-header {
+  .detail-header,
+  .section-title {
     padding-inline: 0;
+  }
+
+  .section-title p {
+    overflow-wrap: anywhere;
   }
 
   .client-card {
@@ -475,7 +480,9 @@
 .decision-done {
   display: grid;
   gap: 0.25rem;
-  margin-top: 1rem;
+  margin: 0 1.5rem 1rem;
+  min-width: 0;
+  overflow-wrap: anywhere;
   padding: 0.9rem 1rem;
   border-radius: 12px;
   border: 1px solid var(--theme-border);
@@ -491,4 +498,8 @@
   &[data-estado='PAGO_VALIDANDO'], &[data-estado='PEDIDO_APROBADO'] {
     border-left-color: var(--theme-success-text);
   }
+}
+
+@media (max-width: 1200px) {
+  .decision-done { margin-inline: 1rem; }
 }

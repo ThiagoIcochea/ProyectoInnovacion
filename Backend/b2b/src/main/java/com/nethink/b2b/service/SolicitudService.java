@@ -76,6 +76,9 @@ public class SolicitudService {
     private final DescuentoVolumenRepository descuentoVolumenRepo;
     private final PreferenciaUsuarioRepository preferenciaRepo;
     private final HttpClient httpClient = HttpClient.newHttpClient();
+
+    @org.springframework.beans.factory.annotation.Autowired
+    private SmsNotificacionService smsNotificacion;
     
     private final ProductoEspecificacionRepository especificacionRepo; 
      
@@ -622,6 +625,7 @@ BigDecimal totalItem =
 
                 try {
                         emailService.enviarCorreoEvaluacionCliente(s);
+                        smsNotificacion.enviarEvaluacion(s);
                 } catch (Exception e) {
                         System.out.println("notifyEvaluation error: " + e.getMessage());
                 }
@@ -1340,6 +1344,7 @@ public void actualizarEstado(Integer idSolicitud, EstadoSolicitud nuevoEstado, S
         
         solicitud.setFechaEntrega(LocalDateTime.now());
         emailService.enviarCorreoEvaluacionCliente(solicitud);
+        smsNotificacion.enviarEvaluacion(solicitud);
         reservaService.entregarReserva(idSolicitud);
     }
     

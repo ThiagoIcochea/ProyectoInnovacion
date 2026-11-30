@@ -51,6 +51,16 @@
         <p>Accede a tu cuenta para continuar</p>
       </div>
 
+      <div class="login-notice" *ngIf="avisoCuenta" role="status">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8v5m0 3h.01M10.3 3.9 2.4 17.6A2 2 0 0 0 4.1 20.6h15.8a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <div>
+          <p>{{ avisoCuenta }}</p>
+          <p class="login-notice__sub" *ngIf="cuentaActual">Ahora estás con <strong>{{ cuentaActual }}</strong>.
+            <button type="button" class="link-btn" (click)="seguirConCuentaActual()">Seguir con esta cuenta</button>
+          </p>
+        </div>
+      </div>
+
       <form class="login-form" (ngSubmit)="login()">
         <div class="form-group">
           <label for="email">Correo corporativo</label>

@@ -7,6 +7,8 @@ import { FormsModule } from '@angular/forms';
 import { HttpClient } from '@angular/common/http';
 import { timeout } from 'rxjs';
 import { APP_API_BASE_URL, APP_ROUTE_PATHS, APP_STORAGE_KEYS } from '../../../core/constants/app.constants';
+import { ActivatedRoute } from '@angular/router';
+import { consumeReturnUrl, homeForRole, normalizeRole as normRole, peekReturnUrl, saveReturnUrl } from '../../../core/auth/return-url';
 import { ThemeService } from '../../../core/services/theme.service';
 import { MobileAppDownloadComponent } from '../../../shared/mobile-app-download/mobile-app-download';
 
@@ -30,8 +32,14 @@ export class LoginComponent implements OnInit {
     private http: HttpClient,
     private router: Router,
     private cdr: ChangeDetectorRef,
-    private themeService: ThemeService
+    private themeService: ThemeService,
+    private route: ActivatedRoute
   ) {}
+
+  /** Aviso cuando se llega desde un enlace (evaluación) que pide otra cuenta. */
+  avisoCuenta = '';
+  cuentaActual = '';
+  destinoPendiente: string | null = null;
 
   get isDarkTheme(): boolean {
     return this.themeService.theme() === 'dark';
@@ -42,6 +50,16 @@ export class LoginComponent implements OnInit {
   }
 
   ngOnInit(): void {
+    const params = this.route.snapshot.queryParamMap;
+    saveReturnUrl(params.get('returnUrl'));
+    this.destinoPendiente = peekReturnUrl();
+    const sesion = localStorage.getItem(APP_STORAGE_KEYS.token);
+    if (params.get('motivo') === 'cuenta' && sesion) {
+      this.cuentaActual = localStorage.getItem('auth_user_email') || '';
+      this.avisoCuenta = 'Este enlace es para la cuenta del cliente que recibió el pedido. Inicia sesión con ese correo.';
+    } else if (this.destinoPendiente?.startsWith('/app/requests/evaluation/')) {
+      this.avisoCuenta = 'Inicia sesión con el correo que recibió el pedido para evaluarlo.';
+    }
     const rememberedEmail = localStorage.getItem(this.rememberedEmailKey);
 
     if (rememberedEmail) {
@@ -103,6 +121,7 @@ export class LoginComponent implements OnInit {
               tempToken: res.tempToken,
               purpose: res.purpose || 'LOGIN',
               redirectTo: res.redirectTo || APP_ROUTE_PATHS.clientDashboard,
+              returnUrl: peekReturnUrl(),
               emailOnly: Boolean(res.emailOnly),
               expiresInSeconds: res.expiresInSeconds,
               resendInSeconds: res.resendInSeconds,
@@ -126,7 +145,8 @@ export class LoginComponent implements OnInit {
           localStorage.setItem('auth_user_email', res?.correo || correo);
           localStorage.setItem('auth_user_id', String(res?.idUsuario ?? ''));
 
-          this.redirectByRole(normalizedRole);
+          this.loading = false;
+          this.router.navigateByUrl(consumeReturnUrl(normalizedRole), { replaceUrl: true });
         },
 
         error: (err) => {
@@ -135,6 +155,13 @@ export class LoginComponent implements OnInit {
           this.cdr.detectChanges();
         }
       });
+  }
+
+  /** Mantener la sesión actual e ir a su inicio (descarta el enlace pendiente). */
+  seguirConCuentaActual(): void {
+    const rol = normRole(localStorage.getItem(APP_STORAGE_KEYS.role));
+    sessionStorage.removeItem('auth_return_url');
+    this.router.navigateByUrl(homeForRole(rol), { replaceUrl: true });
   }
 
   redirectByRole(rol: string): void {

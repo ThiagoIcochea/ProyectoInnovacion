@@ -4,6 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { HttpClient } from '@angular/common/http';
 import { Router, RouterLink } from '@angular/router';
 import { APP_API_BASE_URL, APP_ROUTE_PATHS, APP_STORAGE_KEYS } from '../../../core/constants/app.constants';
+import { clearReturnUrl, homeForRole, peekReturnUrl, roleCanAccessRoute } from '../../../core/auth/return-url';
 
 type MfaMethod = 'email' | 'sms' | 'whatsapp' | 'call';
 
@@ -179,6 +180,17 @@ export class MfaComponent implements OnInit, OnDestroy {
           localStorage.setItem('auth_user_id', String(login.idUsuario ?? ''));
         }
 
+        if (login?.token) {
+          // Tras el login, volver al enlace que se abrió (p. ej. evaluar un pedido) si el rol puede verlo.
+          const role = this.normalizeRole(login.rol);
+          const pendiente = peekReturnUrl();
+          clearReturnUrl();
+          const destino = pendiente && roleCanAccessRoute(role, pendiente)
+            ? pendiente
+            : (res?.redirectTo || this.flow.redirectTo || homeForRole(role));
+          this.router.navigateByUrl(destino, { replaceUrl: true });
+          return;
+        }
         this.router.navigate([res?.redirectTo || this.flow.redirectTo || APP_ROUTE_PATHS.login], { replaceUrl: true });
       },
       error: err => {
