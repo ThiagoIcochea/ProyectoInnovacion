@@ -688,6 +688,11 @@ BigDecimal totalItem =
                 Solicitud s = solicitudRepo.findById(idSolicitud)
                                 .orElseThrow(() -> new RuntimeException("Solicitud no encontrada"));
 
+                // Solo un pedido entregado puede cerrarse por evaluacion (POST /api/evaluaciones ya lo hace solo).
+                if (s.getEstado() != EstadoSolicitud.ENTREGADA) {
+                        return;
+                }
+
                 s.setEstado(EstadoSolicitud.COMPLETADA);
                 solicitudRepo.save(s);
 

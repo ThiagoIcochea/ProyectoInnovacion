@@ -9,20 +9,24 @@ public class RegistrarEvaluacionRequest {
     @NotNull
     private Integer idSolicitud;
 
-    @Min(1)
-    @Max(5)
+    @NotNull(message = "Completa todas las calificaciones.")
+    @Min(value = 1, message = "Las calificaciones van de 1 a 5.")
+    @Max(value = 5, message = "Las calificaciones van de 1 a 5.")
     private Integer estrellasServicio;
 
-    @Min(1)
-    @Max(5)
+    @NotNull(message = "Completa todas las calificaciones.")
+    @Min(value = 1, message = "Las calificaciones van de 1 a 5.")
+    @Max(value = 5, message = "Las calificaciones van de 1 a 5.")
     private Integer estrellasCalidad;
 
-    @Min(1)
-    @Max(5)
+    @NotNull(message = "Completa todas las calificaciones.")
+    @Min(value = 1, message = "Las calificaciones van de 1 a 5.")
+    @Max(value = 5, message = "Las calificaciones van de 1 a 5.")
     private Integer estrellasTiempo;
 
-    @Min(1)
-    @Max(5)
+    @NotNull(message = "Completa todas las calificaciones.")
+    @Min(value = 1, message = "Las calificaciones van de 1 a 5.")
+    @Max(value = 5, message = "Las calificaciones van de 1 a 5.")
     private Integer estrellasComunicacion;
 
     private String comentario;
