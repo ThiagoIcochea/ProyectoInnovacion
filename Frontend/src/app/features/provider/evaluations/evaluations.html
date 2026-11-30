@@ -1,0 +1,77 @@
+<!-- Backend touchpoint: evaluaciones recibidas por el proveedor. -->
+<div class="evals-page">
+  <div class="page-header">
+    <div>
+      <h1>Evaluaciones de clientes</h1>
+      <p>Cómo califican tus clientes cada pedido entregado. Esta nota alimenta tu posición en las recomendaciones.</p>
+    </div>
+  </div>
+
+  <section class="card" *ngIf="loading">
+    <div class="skeleton-line skeleton-line--short"></div>
+    <div class="skeleton-line"></div>
+    <div class="skeleton-block"></div>
+  </section>
+
+  <section class="card state" *ngIf="!loading && error" role="alert">
+    <strong>No pudimos cargar tus evaluaciones</strong>
+    <p>{{ error }}</p>
+    <button type="button" class="btn" (click)="cargar()">Reintentar</button>
+  </section>
+
+  <ng-container *ngIf="!loading && data">
+    <section class="card state" *ngIf="!data.total">
+      <strong>Todavía no tienes evaluaciones</strong>
+      <p>Cuando un cliente reciba su pedido podrá calificarte en servicio, calidad, tiempo de entrega y comunicación. Te avisaremos por correo.</p>
+    </section>
+
+    <div class="summary" *ngIf="data.total">
+      <section class="card hero">
+        <strong>{{ data.promedio | number:'1.1-1' }}</strong>
+        <span class="stars" [attr.aria-label]="'Promedio ' + data.promedio + ' de 5'">
+          <svg *ngFor="let s of estrellas(data.promedio)" viewBox="0 0 20 20" [class.on]="s" aria-hidden="true"><path d="M10 1.8l2.5 5.2 5.7.8-4.1 4 1 5.6L10 14.7l-5.1 2.7 1-5.6-4.1-4 5.7-.8z"/></svg>
+        </span>
+        <small>{{ data.total }} {{ data.total === 1 ? 'evaluación' : 'evaluaciones' }}</small>
+        <p class="tip" *ngIf="peorDimension">Tu punto a mejorar: <b>{{ peorDimension }}</b>.</p>
+      </section>
+
+      <section class="card">
+        <h2>Por categoría</h2>
+        <ul class="dims">
+          <li *ngFor="let d of dims">
+            <span>{{ d.label }}</span>
+            <div class="track"><i [style.width.%]="((d.value || 0) / 5) * 100"></i></div>
+            <b>{{ d.value != null ? (d.value | number:'1.1-1') : '—' }}</b>
+          </li>
+        </ul>
+      </section>
+
+      <section class="card">
+        <h2>Distribución</h2>
+        <viz-ranked [rows]="dist" color="var(--viz-2)" ariaLabel="Distribución de calificaciones" />
+      </section>
+    </div>
+
+    <section class="card" *ngIf="data.total">
+      <div class="list-head">
+        <h2>Comentarios</h2>
+        <div class="chips" role="radiogroup" aria-label="Filtrar por estrellas">
+          <button type="button" role="radio" [attr.aria-checked]="filtro === 0" [class.on]="filtro === 0" (click)="filtro = 0">Todas</button>
+          <button type="button" role="radio" *ngFor="let n of [5,4,3,2,1]" [attr.aria-checked]="filtro === n" [class.on]="filtro === n" (click)="filtro = $any(n)">{{ n }} ★</button>
+        </div>
+      </div>
+      <ul class="list">
+        <li *ngFor="let e of lista">
+          <div class="list__top">
+            <strong>{{ e.codigo }}</strong>
+            <span class="score">★ {{ e.promedio | number:'1.1-1' }}</span>
+          </div>
+          <p *ngIf="e.comentario">“{{ e.comentario }}”</p>
+          <p *ngIf="!e.comentario" class="muted">Sin comentario.</p>
+          <small>Servicio {{ e.estrellasServicio }} · Calidad {{ e.estrellasCalidad }} · Tiempo {{ e.estrellasTiempo }} · Comunicación {{ e.estrellasComunicacion }} · {{ fecha(e.fecha) }}</small>
+        </li>
+        <li *ngIf="!lista.length" class="muted">No hay evaluaciones con ese puntaje.</li>
+      </ul>
+    </section>
+  </ng-container>
+</div>

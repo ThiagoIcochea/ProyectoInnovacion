@@ -1,62 +1,207 @@
-<!-- Backend touchpoint: admin dashboard summarizes metrics and recent activity. -->
+<!-- Backend touchpoint: admin dashboard (GET /api/solicitudes/admin/analitica). -->
 <div class="admin-dashboard">
   <div class="page-header">
     <div>
       <span>Panel de control</span>
       <h1>Dashboard Principal</h1>
-      <p>Monitorea usuarios, proveedores, RFQs e integraciones del sistema.</p>
+      <p>Operación de la plataforma en los {{ periodoTexto }}.<ng-container *ngIf="generado"> Actualizado {{ generado }}.</ng-container></p>
     </div>
-    <button type="button" class="btn-secondary" (click)="exportarDashboard()">Exportar dashboard</button>
-  </div>
 
-  <div class="metrics-grid">
-    <div class="metric-card" *ngFor="let metric of metrics">
-      <span>{{ metric.title }}</span>
-      <strong>{{ metric.value }}</strong>
-      <p [ngClass]="metric.type">{{ metric.change }}</p>
-    </div>
-  </div>
-
-  <div class="dashboard-grid">
-    <section class="chart-card">
-      <div class="card-header">
-        <h2>Solicitudes de Equipamiento de Red RFQ</h2>
-        <a routerLink="/app/admin/rfqs">Ver reporte completo</a>
+    <div class="toolbar no-print">
+      <div class="segmented" role="radiogroup" aria-label="Periodo">
+        <button
+          type="button"
+          *ngFor="let p of periodos"
+          role="radio"
+          [attr.aria-checked]="meses === p"
+          [class.is-active]="meses === p"
+          [disabled]="loading"
+          (click)="cambiarPeriodo(p)">
+          {{ p }} meses
+        </button>
       </div>
 
-      <div class="bar-chart">
-        <div
-          class="bar-item"
-          *ngFor="let bar of chartBars"
-          [class.active]="bar.active">
-          <div [style.height.%]="bar.height"></div>
-          <span>{{ bar.label }}</span>
+      <div class="export">
+        <button
+          type="button"
+          class="btn-secondary"
+          [disabled]="!data || loading"
+          [attr.aria-expanded]="exportOpen"
+          aria-haspopup="menu"
+          (click)="exportOpen = !exportOpen">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0 4.5-4.5M12 15l-4.5-4.5M5 19.5h14" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          Exportar
+        </button>
+        <div class="export__menu" *ngIf="exportOpen" role="menu">
+          <button type="button" role="menuitem" (click)="exportarPdf()">
+            <strong>PDF</strong>
+            <small>Reporte con gráficas, listo para imprimir o compartir</small>
+          </button>
+          <button type="button" role="menuitem" (click)="exportarCsv()">
+            <strong>Excel (CSV)</strong>
+            <small>Datos de cada gráfica para analizarlos en una hoja</small>
+          </button>
         </div>
       </div>
-    </section>
+    </div>
+  </div>
 
-    <aside class="activity-card">
-      <div class="card-header">
-        <h2>Actividad reciente</h2>
-        <a routerLink="/app/admin/logs">Ver logs</a>
+  <p class="print-only print-meta">Nethink B2B · Reporte de los {{ periodoTexto }} · Generado {{ generado }}</p>
+
+  <!-- Error -->
+  <section class="state-card" *ngIf="error && !loading" role="alert">
+    <strong>No pudimos cargar el dashboard</strong>
+    <p>{{ error }}</p>
+    <button type="button" class="btn-secondary" (click)="cargar()">Reintentar</button>
+  </section>
+
+  <!-- KPIs -->
+  <div class="metrics-grid" *ngIf="loading || data">
+    <ng-container *ngIf="loading">
+      <div class="metric-card" *ngFor="let i of [1,2,3,4]">
+        <div class="skeleton-line skeleton-line--short"></div>
+        <div class="skeleton-block"></div>
+        <div class="skeleton-line"></div>
       </div>
+    </ng-container>
+    <ng-container *ngIf="!loading && data">
+      <div class="metric-card" *ngFor="let k of kpis">
+        <span>{{ k.label }}</span>
+        <strong>{{ k.value }}</strong>
+        <p>{{ k.detail }}</p>
+        <em *ngIf="k.delta" class="delta" [class.delta--down]="!k.delta.up">
+          <svg viewBox="0 0 12 12" aria-hidden="true"><path [attr.d]="k.delta.up ? 'M6 2.5 10 8H2z' : 'M6 9.5 2 4h8z'" fill="currentColor"/></svg>
+          {{ k.delta.text }}
+        </em>
+      </div>
+    </ng-container>
+  </div>
 
-      <div class="activity-list">
-        <div class="activity-item" *ngFor="let item of activity">
-          <div class="activity-dot"></div>
+  <dl class="stat-strip" *ngIf="!loading && data">
+    <div *ngFor="let s of secundarios"><dt>{{ s.label }}</dt><dd>{{ s.value }}</dd></div>
+  </dl>
 
+  <ng-container *ngIf="!loading && data">
+    <div class="dash-grid dash-grid--wide">
+      <section class="panel">
+        <header class="panel__head">
           <div>
-            <strong>{{ item.title }}</strong>
-            <p>{{ item.detail }}</p>
+            <h2>Volumen transaccional</h2>
+            <p>Monto de solicitudes no canceladas por mes de creación (S/).</p>
           </div>
+          <a routerLink="/app/admin/rfqs" class="no-print">Ver solicitudes</a>
+        </header>
+        <viz-area
+          *ngIf="hasVolumen; else sinVolumen"
+          [points]="volumen"
+          [valueFormat]="money"
+          [tickFormat]="moneyTick"
+          [height]="330"
+          ariaLabel="Volumen transaccional por mes" />
+        <ng-template #sinVolumen><p class="empty">Aún no hay montos registrados en este periodo.</p></ng-template>
+      </section>
 
-          <span>{{ item.status }}</span>
+      <section class="panel">
+        <header class="panel__head">
+          <div>
+            <h2>Estado de las solicitudes</h2>
+            <p>{{ data.kpis['solicitudesTotal'] || 0 }} solicitudes en total.</p>
+          </div>
+        </header>
+        <div class="segbar" role="img" aria-label="Solicitudes por grupo de estado">
+          <span *ngFor="let g of grupos" [style.flex-grow]="g.value" [style.background]="g.color" [class.is-empty]="!g.value"
+                [title]="g.label + ': ' + g.value"></span>
         </div>
+        <ul class="segbar-legend">
+          <li *ngFor="let g of grupos"><i [style.background]="g.color"></i>{{ g.label }}<b>{{ g.value }}</b><small>{{ g.pct | number:'1.0-0' }}%</small></li>
+        </ul>
+        <viz-ranked *ngIf="estados.length; else sinEstados" [rows]="estados" ariaLabel="Solicitudes por estado" />
+        <ng-template #sinEstados><p class="empty">Todavía no hay solicitudes.</p></ng-template>
+      </section>
+    </div>
 
-        <div class="empty-state" *ngIf="activity.length === 0">
-          No hay actividad reciente disponible.
-        </div>
-      </div>
-    </aside>
-  </div>
+    <div class="dash-grid">
+      <section class="panel">
+        <header class="panel__head">
+          <div>
+            <h2>Solicitudes por mes</h2>
+            <p>Cómo terminó cada solicitud creada en el mes.</p>
+          </div>
+        </header>
+        <viz-stacked [height]="330" [categories]="mesesLabels" [series]="solicitudesSeries" ariaLabel="Solicitudes por mes según resultado" />
+      </section>
+
+      <section class="panel">
+        <header class="panel__head">
+          <div>
+            <h2>Evaluaciones de proveedores</h2>
+            <p>Calificación del cliente después de cada entrega.</p>
+          </div>
+        </header>
+        <ng-container *ngIf="data.evaluaciones.total; else sinEvaluaciones">
+          <div class="score">
+            <div class="score__hero">
+              <strong>{{ data.evaluaciones.promedio | number:'1.1-1' }}</strong>
+              <span class="stars" [attr.aria-label]="'Promedio ' + data.evaluaciones.promedio + ' de 5'">
+                <svg *ngFor="let s of estrellas(data.evaluaciones.promedio)" viewBox="0 0 20 20" [class.on]="s" aria-hidden="true">
+                  <path d="M10 1.8l2.5 5.2 5.7.8-4.1 4 1 5.6L10 14.7l-5.1 2.7 1-5.6-4.1-4 5.7-.8z"/>
+                </svg>
+              </span>
+              <small>{{ data.evaluaciones.total }} evaluaciones · {{ data.evaluaciones.tasaEvaluacion | number:'1.0-0' }}% de pedidos entregados</small>
+            </div>
+            <ul class="dims">
+              <li *ngFor="let d of dimensiones">
+                <span>{{ d.label }}</span>
+                <div class="dims__track"><i [style.width.%]="((d.value || 0) / 5) * 100"></i></div>
+                <b>{{ d.value != null ? (d.value | number:'1.1-1') : '—' }}</b>
+              </li>
+            </ul>
+          </div>
+          <h3 class="subhead">Distribución</h3>
+          <viz-ranked [rows]="distribucion" color="var(--viz-2)" ariaLabel="Distribución de calificaciones" />
+        </ng-container>
+        <ng-template #sinEvaluaciones>
+          <p class="empty">Aún no hay evaluaciones. Aparecerán cuando los clientes califiquen sus pedidos entregados.</p>
+        </ng-template>
+      </section>
+    </div>
+
+    <div class="dash-grid dash-grid--three">
+      <section class="panel">
+        <header class="panel__head">
+          <div><h2>Top proveedores</h2><p>Por volumen vendido.</p></div>
+          <a routerLink="/app/admin/providers" class="no-print">Ver todos</a>
+        </header>
+        <viz-ranked *ngIf="proveedores.length; else sinProveedores" [rows]="proveedores" ariaLabel="Proveedores por volumen" />
+        <ng-template #sinProveedores><p class="empty">Sin ventas registradas.</p></ng-template>
+      </section>
+
+      <section class="panel">
+        <header class="panel__head">
+          <div><h2>Categorías más pedidas</h2><p>Por monto solicitado.</p></div>
+          <a routerLink="/app/admin/products" class="no-print">Ver catálogo</a>
+        </header>
+        <viz-ranked *ngIf="categorias.length; else sinCategorias" [rows]="categorias" ariaLabel="Categorías por volumen" />
+        <ng-template #sinCategorias><p class="empty">Sin pedidos por categoría.</p></ng-template>
+      </section>
+
+      <section class="panel">
+        <header class="panel__head">
+          <div><h2>Últimas evaluaciones</h2><p>Lo que dicen los clientes.</p></div>
+          <a routerLink="/app/admin/logs" class="no-print">Ver logs</a>
+        </header>
+        <ul class="reviews" *ngIf="data.evaluaciones.recientes.length; else sinRecientes">
+          <li *ngFor="let r of data.evaluaciones.recientes">
+            <div class="reviews__top">
+              <strong>{{ r.proveedor }}</strong>
+              <span class="reviews__score">★ {{ r.promedio | number:'1.1-1' }}</span>
+            </div>
+            <p *ngIf="r.comentario">“{{ r.comentario }}”</p>
+            <small>RFQ-2026-{{ r.idSolicitud.toString().padStart(4, '0') }} · {{ fecha(r.fecha) }}</small>
+          </li>
+        </ul>
+        <ng-template #sinRecientes><p class="empty">Sin comentarios todavía.</p></ng-template>
+      </section>
+    </div>
+  </ng-container>
 </div>

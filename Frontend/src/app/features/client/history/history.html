@@ -81,6 +81,22 @@
             Tracking
           </button>
 
+          <a
+            *ngIf="item.evaluable && item.rating == null"
+            class="evaluate"
+            [routerLink]="['/app/requests/evaluation', item.idSolicitud]"
+            title="Calificar al proveedor">
+            Evaluar
+          </a>
+
+          <a
+            *ngIf="item.rating != null"
+            class="rated"
+            [routerLink]="['/app/requests/evaluation', item.idSolicitud]"
+            [title]="'Tu calificación: ' + item.rating + ' de 5'">
+            ★ {{ item.rating | number:'1.1-1' }}
+          </a>
+
           <button
             type="button"
             class="claim"

@@ -97,6 +97,31 @@
   gap: 0.5rem;
   flex-wrap: wrap;
 
+  a.evaluate,
+  a.rated {
+    display: inline-flex;
+    align-items: center;
+    height: 34px;
+    padding: 0 0.7rem;
+    border-radius: 8px;
+    font-weight: 800;
+    text-decoration: none;
+  }
+
+  a.evaluate {
+    border: 1px solid rgba(34, 197, 94, 0.5);
+    background: rgba(34, 197, 94, 0.14);
+    color: var(--theme-success-text);
+
+    &:hover { background: rgba(34, 197, 94, 0.24); }
+  }
+
+  a.rated {
+    border: 1px solid var(--theme-border);
+    color: #f5a524;
+    font-variant-numeric: tabular-nums;
+  }
+
   button {
     height: 34px;
     padding: 0 0.7rem;

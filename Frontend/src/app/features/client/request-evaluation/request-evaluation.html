@@ -1,135 +1,116 @@
+<!-- Backend touchpoint: evaluación post-entrega (GET /api/evaluaciones/solicitud/{id}, POST /api/evaluaciones). -->
 <div class="evaluation-page">
-
   <div class="page-title">
-
     <span>Post-entrega</span>
-
     <h1>Evaluar proveedor</h1>
-
-    <p>
-      Tu experiencia ayudará a mejorar la calidad de nuestra red B2B.
-    </p>
-
+    <p>Tu calificación se publica en la reputación del proveedor y mejora las recomendaciones para todos.</p>
   </div>
 
-  <div class="evaluation-grid">
+  <section class="evaluation-card" *ngIf="loading">
+    <div class="skeleton-line skeleton-line--short"></div>
+    <div class="skeleton-line"></div>
+    <div class="skeleton-block"></div>
+  </section>
 
-    <!-- FORMULARIO -->
+  <section class="evaluation-card state" *ngIf="!loading && loadError" role="alert">
+    <h2>No pudimos abrir esta evaluación</h2>
+    <p>{{ loadError }}</p>
+    <div class="state__actions">
+      <button type="button" class="btn-ghost" (click)="cargar()">Reintentar</button>
+      <a routerLink="/app/history" class="submit-btn submit-btn--inline">Ir al historial</a>
+    </div>
+  </section>
 
-    <section class="evaluation-card">
-
-      <h2>Calificación del servicio</h2>
-
-      <!-- SERVICIO -->
-
-      <div class="rating-group">
-
-        <label>Servicio</label>
-
-        <div class="stars">
-
-          <span
-            *ngFor="let star of [1,2,3,4,5]"
-            (click)="setRating('servicio',star)"
-            [class.active]="star<=servicio">
-
-            ★
-
+  <div class="evaluation-grid" *ngIf="!loading && resumen">
+    <!-- Enviada ahora o ya evaluada antes -->
+    <section class="evaluation-card done" *ngIf="enviada || resumen.evaluacion as ev">
+      <div class="done__badge" aria-hidden="true">
+        <svg viewBox="0 0 24 24"><path d="M5 12.5l4.2 4.2L19 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </div>
+      <h2>{{ enviada ? '¡Gracias por tu evaluación!' : 'Ya evaluaste esta solicitud' }}</h2>
+      <p class="done__lead">
+        Calificaste a {{ resumen.proveedor || 'el proveedor' }} con
+        <strong>{{ promedioDe((enviada || ev)!) | number:'1.1-1' }} de 5</strong>.
+        {{ enviada ? 'La solicitud quedó completada.' : '' }}
+      </p>
+      <ul class="done__dims">
+        <li *ngFor="let d of dimensiones">
+          <span>{{ d.label }}</span>
+          <span class="mini-stars" [attr.aria-label]="valorDe((enviada || ev)!, d.key) + ' de 5'">
+            <svg *ngFor="let s of [1,2,3,4,5]" viewBox="0 0 20 20" [class.on]="s <= valorDe((enviada || ev)!, d.key)" aria-hidden="true">
+              <path d="M10 1.8l2.5 5.2 5.7.8-4.1 4 1 5.6L10 14.7l-5.1 2.7 1-5.6-4.1-4 5.7-.8z"/>
+            </svg>
           </span>
-
-        </div>
-
-      </div>
-
-      <!-- CALIDAD -->
-
-      <div class="rating-group">
-
-        <label>Calidad del producto</label>
-
-        <div class="stars">
-
-          <span
-            *ngFor="let star of [1,2,3,4,5]"
-            (click)="setRating('calidad',star)"
-            [class.active]="star<=calidad">
-
-            ★
-
-          </span>
-
-        </div>
-
-      </div>
-
-      <!-- TIEMPO -->
-
-      <div class="rating-group">
-
-        <label>Tiempo de entrega</label>
-
-        <div class="stars">
-
-          <span
-            *ngFor="let star of [1,2,3,4,5]"
-            (click)="setRating('tiempo',star)"
-            [class.active]="star<=tiempo">
-
-            ★
-
-          </span>
-
-        </div>
-
-      </div>
-
-      <!-- COMUNICACION -->
-
-      <div class="rating-group">
-
-        <label>Comunicación</label>
-
-        <div class="stars">
-
-          <span
-            *ngFor="let star of [1,2,3,4,5]"
-            (click)="setRating('comunicacion',star)"
-            [class.active]="star<=comunicacion">
-
-            ★
-
-          </span>
-
-        </div>
-
-      </div>
-
-      <label>Comentario</label>
-
-      <textarea
-        [(ngModel)]="comment"
-        [disabled]="submitting"
-        placeholder="Cuéntanos cómo fue tu experiencia...">
-      </textarea>
-
-      <div class="error-message" *ngIf="errorMessage">
-        {{ errorMessage }}
-      </div>
-
-      <button
-        class="submit-btn"
-        (click)="submitEvaluation()"
-        [disabled]="submitting">
-
-        Enviar evaluación
-
-      </button>
-
+        </li>
+      </ul>
+      <blockquote *ngIf="(enviada || ev)!.comentario">“{{ (enviada || ev)!.comentario }}”</blockquote>
+      <button type="button" class="submit-btn" (click)="irAlHistorial()">Volver al historial</button>
     </section>
 
-    <!-- INFORMACIÓN -->
+    <!-- No evaluable todavía -->
+    <section class="evaluation-card state" *ngIf="!enviada && !resumen.evaluacion && !resumen.puedeEvaluar">
+      <h2>Aún no puedes evaluar esta solicitud</h2>
+      <p>Podrás calificar al proveedor cuando el pedido figure como entregado.</p>
+      <a [routerLink]="['/app/requests/tracking', resumen.idSolicitud]" class="submit-btn submit-btn--inline">Ver seguimiento</a>
+    </section>
 
-   
+    <!-- Formulario -->
+    <section class="evaluation-card" *ngIf="!enviada && !resumen.evaluacion && resumen.puedeEvaluar">
+      <h2>¿Cómo fue tu experiencia?</h2>
+
+      <div class="rating-group" *ngFor="let d of dimensiones" role="radiogroup" [attr.aria-label]="d.label">
+        <div class="rating-group__text">
+          <label>{{ d.label }}</label>
+          <small>{{ mostrado(d.key) ? etiquetas[mostrado(d.key)] : d.hint }}</small>
+        </div>
+        <div class="stars" (mouseleave)="hoverRating[d.key] = 0">
+          <button
+            type="button"
+            *ngFor="let star of [1,2,3,4,5]"
+            role="radio"
+            [attr.aria-checked]="ratings[d.key] === star"
+            [attr.aria-label]="star + (star === 1 ? ' estrella' : ' estrellas') + ' · ' + etiquetas[star]"
+            [class.active]="star <= mostrado(d.key)"
+            [disabled]="submitting"
+            (mouseenter)="hoverRating[d.key] = star"
+            (click)="setRating(d.key, star)">
+            <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 1.8l2.5 5.2 5.7.8-4.1 4 1 5.6L10 14.7l-5.1 2.7 1-5.6-4.1-4 5.7-.8z"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <label for="eval-comment" class="comment-label">Comentario <small>(opcional)</small></label>
+      <textarea
+        id="eval-comment"
+        [(ngModel)]="comment"
+        [disabled]="submitting"
+        maxlength="1000"
+        placeholder="¿Qué destacarías o qué podría mejorar el proveedor?"></textarea>
+      <small class="counter">{{ comment.length }}/1000</small>
+
+      <p class="error-message" *ngIf="errorMessage" role="alert">{{ errorMessage }}</p>
+
+      <button class="submit-btn" type="button" (click)="submitEvaluation()" [disabled]="submitting">
+        {{ submitting ? 'Enviando…' : 'Enviar evaluación' }}
+      </button>
+    </section>
+
+    <aside class="provider-summary">
+      <div class="provider-header">
+        <div class="icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="24" height="24"><path d="M4 9.5 12 4l8 5.5V20H4z M9 20v-6h6v6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>
+        </div>
+        <div>
+          <h3>{{ resumen.proveedor || 'Proveedor' }}</h3>
+          <span>{{ resumen.codigo }}</span>
+        </div>
+      </div>
+      <div class="summary-list">
+        <div><span>Total</span><strong>S/ {{ (resumen.total || 0) | number:'1.2-2' }}</strong></div>
+        <div *ngIf="resumen.fechaEntrega"><span>Entregado</span><strong>{{ fecha(resumen.fechaEntrega) }}</strong></div>
+        <div><span>Tu promedio</span><strong>{{ (enviada || resumen.evaluacion) ? (promedioDe((enviada || resumen.evaluacion)!) | number:'1.1-1') : (promedio ? (promedio | number:'1.1-1') : '—') }}</strong></div>
+      </div>
+      <div class="info-box">Solo el comprador de la solicitud puede evaluarla, y una sola vez.</div>
+    </aside>
   </div>
-
 </div>

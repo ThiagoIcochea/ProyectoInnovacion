@@ -1,5 +1,6 @@
 // Backend touchpoint: request history mapping and status filters for closed RFQs.
 import { CommonModule } from '@angular/common';
+import { RouterLink } from '@angular/router';
 import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Router } from '@angular/router';
@@ -8,7 +9,7 @@ import { APP_API_BASE_URL, APP_STORAGE_KEYS } from '../../../core/constants/app.
 @Component({
   selector: 'app-history',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, RouterLink],
   templateUrl: './history.html',
   styleUrl: './history.scss'
 })
@@ -73,17 +74,38 @@ export class HistoryComponent implements OnInit {
               year: 'numeric'
             }),
 
-          status: s.estado
+          status: s.estado,
+
+          evaluable: s.estado === 'Entregado' || s.estado === 'Completada',
+
+          rating: this.evaluadas[s.idSolicitud] ?? null
         }));
 
         this.history = [...this.historyOriginal];
 
         this.cdr.detectChanges();
+        this.cargarEvaluadas();
       },
 
       error: (err) => {
         console.error('Error al cargar historial:', err);
       }
+    });
+  }
+
+  /** {idSolicitud: promedio} de lo que el cliente ya evaluó, para mostrar "Evaluar" o la nota. */
+  evaluadas: Record<number, number> = {};
+
+  private cargarEvaluadas(): void {
+    this.http.get<Record<number, number>>(`${APP_API_BASE_URL}/evaluaciones/mis-evaluadas`).subscribe({
+      next: (res) => {
+        this.evaluadas = res || {};
+        const apply = (list: any[]) => list.forEach(h => (h.rating = this.evaluadas[h.idSolicitud] ?? null));
+        apply(this.historyOriginal);
+        apply(this.history);
+        this.cdr.detectChanges();
+      },
+      error: () => { /* sin datos de evaluación: se muestra "Evaluar" y el backend valida */ }
     });
   }
 

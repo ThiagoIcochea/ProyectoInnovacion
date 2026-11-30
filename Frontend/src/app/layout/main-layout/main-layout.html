@@ -155,6 +155,15 @@
         </a>
 
         <a
+          [routerLink]="['/app/provider/evaluations']"
+          routerLinkActive="active"
+          [routerLinkActiveOptions]="{ exact: true }"
+          class="sidebar__link"
+          (click)="cerrarMenuMovil()">
+          Evaluaciones
+        </a>
+
+        <a
           [routerLink]="['/app/provider/api-settings']"
           routerLinkActive="active"
           [routerLinkActiveOptions]="{ exact: true }"

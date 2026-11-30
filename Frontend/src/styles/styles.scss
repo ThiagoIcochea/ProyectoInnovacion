@@ -25,3 +25,29 @@
 @import './components/mfa-modal';
 @import './components/integrations-modal';
 @import './components/skeleton';
+
+/* Paleta de gráficas (categórica, validada contra la superficie de cada tema). */
+:root {
+  --viz-1: #338ced;
+  --viz-2: #00a888;
+  --viz-3: #e76624;
+}
+
+body.light-theme {
+  --viz-1: #257de0;
+  --viz-2: #00b894;
+  --viz-3: #f47230;
+}
+
+@media print {
+  @page {
+    size: A4 landscape;
+    margin: 10mm;
+  }
+
+  html,
+  body {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+}

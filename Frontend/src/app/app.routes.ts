@@ -131,6 +131,11 @@ export const routes: Routes = [
           import('./features/provider/payments/payments').then(m => m.ProviderPaymentsComponent)
       },
       {
+        path: 'provider/evaluations',
+        loadComponent: () =>
+          import('./features/provider/evaluations/evaluations').then(m => m.ProviderEvaluationsComponent)
+      },
+      {
         path: 'provider/claims',
         loadComponent: () =>
           import('./features/provider/claims/claims').then(m => m.ProviderClaimsComponent)
