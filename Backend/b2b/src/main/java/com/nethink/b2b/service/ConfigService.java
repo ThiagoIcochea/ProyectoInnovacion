@@ -106,8 +106,15 @@ public class ConfigService {
     public static boolean esSecreto(Configuracion config) {
         String clave = config.getClave() == null ? "" : config.getClave().toUpperCase(Locale.ROOT);
         String tipo = config.getTipo() == null ? "" : config.getTipo().toUpperCase(Locale.ROOT);
+        String valor = config.getValor() == null ? "" : config.getValor().trim();
+        if (valor.startsWith("http://") || valor.startsWith("https://")) {
+            return false;
+        }
         return tipo.equals("KEY") || tipo.equals("SECRET") || tipo.equals("TOKEN")
-                || clave.matches(".*(KEY|TOKEN|SECRET|PASSWORD|PASS|PWD|CREDENTIAL).*");
+                || tipo.equals("IA") || tipo.equals("API_IA")
+                || clave.startsWith("AI_")
+                || clave.matches(".*(KEY|TOKEN|SECRET|PASSWORD|PASS|PWD|CREDENTIAL).*")
+                || valor.matches("^(gsk_|re_|sk_|pk_|xai-|AKIA).+");
     }
 
     public String revelar(Integer id) {
