@@ -12,6 +12,19 @@ public class ProductoRecomendadoDTO {
 
     private Integer vecesPedido;
 
+    /** Precio mínimo entre las ofertas activas con stock. */
+    private java.math.BigDecimal precioDesde;
+
+    /** Proveedores con oferta activa para el producto. */
+    private Integer proveedores;
+
+    public java.math.BigDecimal getPrecioDesde() { return precioDesde; }
+    public void setPrecioDesde(java.math.BigDecimal precioDesde) { this.precioDesde = precioDesde; }
+    /** Alias para clientes que leen "precioUnitario". */
+    public java.math.BigDecimal getPrecioUnitario() { return precioDesde; }
+    public Integer getProveedores() { return proveedores; }
+    public void setProveedores(Integer proveedores) { this.proveedores = proveedores; }
+
     private List<EspecificacionResponse> especificaciones;
     private List<ImagenResponse> imagenes;
 

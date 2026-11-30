@@ -21,6 +21,9 @@ public class RecomendacionService {
     private final ProductoEspecificacionRepository specRepo;
     private final ProductoImagenRepository imgRepo;
 
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    private com.nethink.b2b.repository.ProveedorProductoRepository ppRepo;
+
     public RecomendacionService(
             ProductoRepository productoRepo,
             ProductoEspecificacionRepository specRepo,
@@ -44,6 +47,14 @@ public class RecomendacionService {
 
         List<ProductoImagen> imagenes =
                 imgRepo.findByProducto_IdProductoIn(ids);
+
+        // Precio "desde" y cantidad de proveedores con oferta activa (antes no se enviaba: la app mostraba S/ 0.00).
+        Map<Integer, Object[]> ofertas = new java.util.HashMap<>();
+        if (ppRepo != null && !ids.isEmpty()) {
+            for (Object[] o : ppRepo.resumenOfertas(ids)) {
+                ofertas.put(((Number) o[0]).intValue(), o);
+            }
+        }
 
         Map<Integer, List<ProductoEspecificacion>> specMap =
                 specs.stream().collect(Collectors.groupingBy(
@@ -78,6 +89,13 @@ public class RecomendacionService {
             dto.setMarca(marca);
             dto.setCategoria(categoria);
             dto.setVecesPedido(vecesPedido);
+            Object[] oferta = ofertas.get(idProducto);
+            if (oferta != null) {
+                dto.setPrecioDesde(oferta[1] == null ? null : new java.math.BigDecimal(oferta[1].toString()));
+                dto.setProveedores(((Number) oferta[2]).intValue());
+            } else {
+                dto.setProveedores(0);
+            }
 
             List<EspecificacionResponse> specDTO =
                     specMap.getOrDefault(idProducto, List.of())

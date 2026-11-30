@@ -37,7 +37,7 @@ public interface ProveedorProductoRepository
             ON pr.id_usuario = u.id_usuario
         WHERE pp.id_producto IN :productos
         AND pp.stock > 0
-        AND pp.estado = 'ACTIVO'
+        AND COALESCE(pp.estado, 'ACTIVO') = 'ACTIVO'
         AND pr.estado = 'ACTIVO'
         AND u.estado = 'ACTIVO'
         GROUP BY pp.id_proveedor
@@ -57,7 +57,7 @@ public interface ProveedorProductoRepository
             ON pr.id_usuario = u.id_usuario
         WHERE pp.id_producto IN :productos
         AND pp.stock > 0
-        AND pp.estado = 'ACTIVO'
+        AND COALESCE(pp.estado, 'ACTIVO') = 'ACTIVO'
         AND pr.estado = 'ACTIVO'
         AND u.estado = 'ACTIVO'
     """, nativeQuery = true)
@@ -116,4 +116,16 @@ FROM ProveedorProducto pp
 WHERE pp.proveedor.idProveedor = :idProveedor
 """)
 Double promedioTiempoEntregaProveedor(Integer idProveedor);
+
+    /** Precio mínimo y número de proveedores con oferta activa, por producto (home "más consumidos"). */
+    @Query("""
+        SELECT pp.producto.idProducto, MIN(pp.precio), COUNT(DISTINCT pp.proveedor.idProveedor)
+        FROM ProveedorProducto pp
+        WHERE pp.producto.idProducto IN :ids
+        AND COALESCE(pp.estado, 'ACTIVO') = 'ACTIVO'
+        AND pp.stock > 0
+        AND pp.proveedor.estado = 'ACTIVO'
+        GROUP BY pp.producto.idProducto
+    """)
+    List<Object[]> resumenOfertas(@Param("ids") List<Integer> ids);
 }

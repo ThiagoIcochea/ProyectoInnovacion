@@ -128,6 +128,15 @@ public class ProveedorProducto {
     return estado;
 }
 
+/** Toda oferta sin estado explícito se considera ACTIVA (evita que quede invisible en el RFQ). */
+@jakarta.persistence.PrePersist
+@jakarta.persistence.PreUpdate
+void estadoPorDefecto() {
+    if (estado == null || estado.isBlank()) {
+        estado = "ACTIVO";
+    }
+}
+
 public void setEstado(String estado) {
     this.estado = estado;
 }

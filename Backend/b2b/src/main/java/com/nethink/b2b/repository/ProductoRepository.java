@@ -90,7 +90,7 @@ public interface ProductoRepository
         LEFT JOIN categorias c
             ON c.id_categoria = p.id_categoria
 
-        WHERE pp.estado = 'ACTIVO'
+        WHERE COALESCE(pp.estado, 'ACTIVO') = 'ACTIVO'
 
         GROUP BY
             p.id_producto,

@@ -76,7 +76,7 @@ FROM (
       AND (su.fecha_fin IS NULL OR su.fecha_fin >= CURRENT_TIMESTAMP)
       AND LOWER(pl.nombre) LIKE '%premium%'
       AND pr.estado = 'ACTIVO'
-      AND pp.estado = 'ACTIVO'
+      AND COALESCE(pp.estado, 'ACTIVO') = 'ACTIVO'
       AND s.estado NOT IN ('CANCELADA', 'RECHAZADA', 'PEDIDO_RECHAZADO', 'VENCIDA')
     GROUP BY pr.id_proveedor, pr.razon_social, p.id_producto, p.nombre, m.nombre
 ) ranked

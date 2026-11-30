@@ -375,6 +375,12 @@ public class SyncCatalogoService {
         pp.setEnOferta(dto.getEnOferta());
         pp.setPorcentajeDescuento(dto.getPorcentajeDescuento());
         pp.setUltimaActualizacionStock(LocalDateTime.now());
+        // La API del proveedor puede no enviar estado: sin él la oferta quedaba fuera de las búsquedas RFQ.
+        if (dto.getEstado() != null && !dto.getEstado().isBlank()) {
+            pp.setEstado(dto.getEstado().trim().toUpperCase());
+        } else if (pp.getEstado() == null || pp.getEstado().isBlank()) {
+            pp.setEstado("ACTIVO");
+        }
 
         pp = proveedorProductoRepo.save(pp);
 
