@@ -284,6 +284,16 @@ public void aprobarPago(Integer idPago, Integer idUsuario,HttpServletRequest req
     Pago pago = pagoRepo.findById(idPago)
             .orElseThrow(() ->
                     new RuntimeException("Pago no encontrado"));
+    // Solo un pago pendiente de validación puede aprobarse o rechazarse, y solo por su proveedor.
+    if (pago.getEstado() == Pago.EstadoPago.APROBADO || pago.getEstado() == Pago.EstadoPago.RECHAZADO) {
+        throw new RuntimeException("Este pago ya fue " + (pago.getEstado() == Pago.EstadoPago.APROBADO ? "aprobado" : "rechazado") + "; no admite otra validación.");
+    }
+    if (pago.getSolicitud() != null && pago.getSolicitud().getProveedor() != null
+            && pago.getSolicitud().getProveedor().getUsuario() != null
+            && !java.util.Objects.equals(pago.getSolicitud().getProveedor().getUsuario().getIdUsuario(), idUsuario)) {
+        throw new RuntimeException("Solo el proveedor de la solicitud puede validar este pago.");
+    }
+
          Usuario usuario = usuarioRepo.findById(idUsuario)
                 .orElseThrow(() -> new RuntimeException("Usuario no encontrado"));
 
@@ -369,6 +379,16 @@ public void rechazarPago(Integer idPago, Integer idUsuario, HttpServletRequest r
     Pago pago = pagoRepo.findById(idPago)
             .orElseThrow(() ->
                     new RuntimeException("Pago no encontrado"));
+    // Solo un pago pendiente de validación puede aprobarse o rechazarse, y solo por su proveedor.
+    if (pago.getEstado() == Pago.EstadoPago.APROBADO || pago.getEstado() == Pago.EstadoPago.RECHAZADO) {
+        throw new RuntimeException("Este pago ya fue " + (pago.getEstado() == Pago.EstadoPago.APROBADO ? "aprobado" : "rechazado") + "; no admite otra validación.");
+    }
+    if (pago.getSolicitud() != null && pago.getSolicitud().getProveedor() != null
+            && pago.getSolicitud().getProveedor().getUsuario() != null
+            && !java.util.Objects.equals(pago.getSolicitud().getProveedor().getUsuario().getIdUsuario(), idUsuario)) {
+        throw new RuntimeException("Solo el proveedor de la solicitud puede validar este pago.");
+    }
+
 
     // =========================
     // ACTUALIZAR PAGO

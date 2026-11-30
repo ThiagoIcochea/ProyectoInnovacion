@@ -1156,6 +1156,8 @@ public void aprobarPedido(Integer idSolicitud, String correoUsuario,HttpServletR
                     new RuntimeException("Solicitud no encontrada"));
          Usuario usuario = usuarioRepo.findByCorreo(correoUsuario)
                 .orElseThrow(() -> new RuntimeException("Usuario no encontrado"));
+         validarDecisionPedido(sol, usuario);
+
 
 
     sol.setEstado(
@@ -1227,6 +1229,8 @@ public void rechazarPedido(Integer idSolicitud,String prompt, String correoUsuar
                     new RuntimeException("Solicitud no encontrada"));
          Usuario usuario = usuarioRepo.findByCorreo(correoUsuario)
                 .orElseThrow(() -> new RuntimeException("Usuario no encontrado"));
+         validarDecisionPedido(sol, usuario);
+
 
 
     sol.setEstado(
@@ -1305,6 +1309,23 @@ public void actualizarEstado(Integer idSolicitud, EstadoSolicitud nuevoEstado, S
     
     
     // =========================
+    // 2.1 DUEÑO Y TRANSICIÓN PERMITIDA
+    // =========================
+    boolean esAdmin = usuario.getRol() != null && usuario.getRol().getNombre() != null
+            && usuario.getRol().getNombre().toUpperCase().contains("ADMIN");
+    if (!esAdmin) {
+        if (solicitud.getProveedor() == null || solicitud.getProveedor().getUsuario() == null
+                || !java.util.Objects.equals(solicitud.getProveedor().getUsuario().getIdUsuario(), usuario.getIdUsuario())) {
+            throw new RuntimeException("Solo el proveedor de la solicitud puede actualizar su estado.");
+        }
+        java.util.Set<EstadoSolicitud> permitidos = siguientesEstadosProveedor(solicitud.getEstado());
+        if (!permitidos.contains(nuevoEstado)) {
+            throw new RuntimeException("La solicitud está en estado " + formatearEstado(solicitud.getEstado())
+                    + " y no puede pasar a " + formatearEstado(nuevoEstado) + ".");
+        }
+    }
+
+    // =========================
     // 3. VALIDACIÓN DE CÓDIGO SOLO SI ES ENTREGADA
     // =========================
     if (nuevoEstado == EstadoSolicitud.ENTREGADA) {
@@ -1374,6 +1395,31 @@ public void actualizarEstado(Integer idSolicitud, EstadoSolicitud nuevoEstado, S
     hist.setIdUsuario(usuario.getIdUsuario());
 
     historialRepo.save(hist);
+}
+
+/** Aprobar o rechazar un pedido solo aplica antes de que avance, y solo para su proveedor. */
+private void validarDecisionPedido(Solicitud sol, Usuario usuario) {
+    if (sol.getProveedor() == null || sol.getProveedor().getUsuario() == null
+            || !java.util.Objects.equals(sol.getProveedor().getUsuario().getIdUsuario(), usuario.getIdUsuario())) {
+        throw new RuntimeException("Solo el proveedor de la solicitud puede aprobarla o rechazarla.");
+    }
+    java.util.Set<EstadoSolicitud> decidibles = java.util.EnumSet.of(
+            EstadoSolicitud.CREADA, EstadoSolicitud.COTIZADA, EstadoSolicitud.ACEPTADA, EstadoSolicitud.PAGO_PENDIENTE);
+    if (!decidibles.contains(sol.getEstado())) {
+        throw new RuntimeException("El pedido ya está en estado " + formatearEstado(sol.getEstado()) + "; no se puede aprobar ni rechazar.");
+    }
+}
+
+/** Flujo logístico del proveedor: pagado → preparación → (espera) → en camino → entregado / no entregado. */
+public static java.util.Set<EstadoSolicitud> siguientesEstadosProveedor(EstadoSolicitud actual) {
+    if (actual == null) return java.util.EnumSet.noneOf(EstadoSolicitud.class);
+    return switch (actual) {
+        case PAGADA, CONFIRMADA -> java.util.EnumSet.of(EstadoSolicitud.EN_PREPARACION);
+        case EN_PREPARACION -> java.util.EnumSet.of(EstadoSolicitud.ESPERANDO_ENVIO, EstadoSolicitud.EN_CAMINO);
+        case ESPERANDO_ENVIO -> java.util.EnumSet.of(EstadoSolicitud.EN_CAMINO);
+        case EN_CAMINO -> java.util.EnumSet.of(EstadoSolicitud.ENTREGADA, EstadoSolicitud.NO_ENTREGADA);
+        default -> java.util.EnumSet.noneOf(EstadoSolicitud.class);
+    };
 }
 
 private void notificarPedidoEnCamino(Solicitud solicitud, HttpServletRequest req, Integer idUsuario) {
