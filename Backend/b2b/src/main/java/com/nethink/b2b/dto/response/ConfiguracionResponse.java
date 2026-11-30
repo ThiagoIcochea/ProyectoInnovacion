@@ -11,6 +11,16 @@ public class ConfiguracionResponse {
 
     private String estado;
 
+    private boolean secreto;
+
+    public boolean isSecreto() {
+        return secreto;
+    }
+
+    public void setSecreto(boolean secreto) {
+        this.secreto = secreto;
+    }
+
     public ConfiguracionResponse() {
     }
 

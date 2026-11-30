@@ -85,18 +85,36 @@ public class ConfigService {
                         || "API_REST".equals(config.getTipo())
                         || "API_IA".equals(config.getTipo());
 
-                return new ConfiguracionResponse(
+                boolean secreto = esSecreto(config);
+                ConfiguracionResponse res = new ConfiguracionResponse(
                         config.getId(),
                         config.getClave(),
-                        config.getValor(),
+                        secreto && config.getValor() != null && !config.getValor().isBlank()
+                                ? IntegracionesService.enmascarar(config.getValor())
+                                : config.getValor(),
                         testeable,
                         config.getEstado(),
                         config.getTipo()
                 );
+                res.setSecreto(secreto);
+                return res;
             })
             .toList();
 }
     
+    /** Claves, tokens y contraseñas se listan enmascarados; se revelan con MFA. */
+    public static boolean esSecreto(Configuracion config) {
+        String clave = config.getClave() == null ? "" : config.getClave().toUpperCase(Locale.ROOT);
+        String tipo = config.getTipo() == null ? "" : config.getTipo().toUpperCase(Locale.ROOT);
+        return tipo.equals("KEY") || tipo.equals("SECRET") || tipo.equals("TOKEN")
+                || clave.matches(".*(KEY|TOKEN|SECRET|PASSWORD|PASS|PWD|CREDENTIAL).*");
+    }
+
+    public String revelar(Integer id) {
+        return repo.findById(id).map(Configuracion::getValor).orElseThrow(
+                () -> new RuntimeException("Configuracion no encontrada"));
+    }
+
     public void actualizarValor(Integer id, String valor) {
         actualizarDatos(id, null, valor, null, null);
     }
@@ -109,7 +127,8 @@ public class ConfigService {
             config.setClave(normalizarClave(clave.trim()));
         }
 
-        if (valor != null) {
+        // El listado devuelve los secretos enmascarados: si vuelve la mascara, no es un cambio.
+        if (valor != null && !valor.contains("\u2022")) {
             config.setValor(valor);
         }
 

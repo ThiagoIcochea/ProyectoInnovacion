@@ -121,6 +121,39 @@ implements OnInit {
     });
   }
 
+  /** Ojito de variables secretas: primero MFA + /revelar, luego solo alterna. */
+  async alternarValor(item: any): Promise<void> {
+    if (item.valorReal !== undefined) {
+      item.mostrar = !item.mostrar;
+      this.cdr.detectChanges();
+      return;
+    }
+    if (item.revelando) return;
+
+    const token = await this.requestAdminMfa();
+    if (!token) return;
+
+    item.revelando = true;
+    this.cdr.detectChanges();
+    this.http.post<{ valor: string }>(
+      `${this.API_URL}/${item.id}/revelar`,
+      {},
+      { headers: this.headers().set('X-MFA-Authorization', token) }
+    ).subscribe({
+      next: (res) => {
+        item.valorReal = res?.valor ?? '';
+        item.mostrar = true;
+        item.revelando = false;
+        this.cdr.detectChanges();
+      },
+      error: async (err) => {
+        item.revelando = false;
+        this.cdr.detectChanges();
+        await Swal.fire({ icon: 'error', title: 'No se pudo mostrar', text: extractValidationMessage(err, 'No se pudo mostrar el valor.') });
+      }
+    });
+  }
+
   async crearConfiguracion(): Promise<void> {
     const { isConfirmed, value } = await Swal.fire({
       title: 'Nueva variable de integración',
@@ -179,7 +212,8 @@ implements OnInit {
     const selectedState = item.estado || 'ACTIVO';
     const { isConfirmed, value } = await Swal.fire({
       title: `Editar ${item.clave}`,
-      html: this.buildConfigModalHtml(selectedKey, selectedType, selectedState, item.valor || ''),
+      // Un secreto sin revelar viaja enmascarado y el backend lo ignora (conserva el valor actual).
+      html: this.buildConfigModalHtml(selectedKey, selectedType, selectedState, item.valorReal ?? item.valor ?? '', !!item.secreto && item.valorReal === undefined),
       customClass: {
         container: 'integrations-swal-container',
         popup: 'integrations-swal-popup',
@@ -214,7 +248,7 @@ implements OnInit {
     this.http.put(
       `${this.API_URL}/${item.id}`,
       {
-        valor: value.valor,
+        valor: value.valor || (item.secreto && item.valorReal === undefined ? undefined : value.valor),
         clave: value.clave,
         tipo: value.tipo,
         estado: value.estado
@@ -226,7 +260,11 @@ implements OnInit {
     .subscribe({
       next: async () => {
         item.clave = value.clave;
-        item.valor = value.valor;
+        if (item.secreto) {
+          if (value.valor) { item.valorReal = value.valor; item.mostrar = false; }
+        } else {
+          item.valor = value.valor;
+        }
         item.tipo = value.tipo;
         item.estado = value.estado;
 
@@ -284,7 +322,7 @@ implements OnInit {
     });
   }
 
-  private buildConfigModalHtml(selectedKey: string, selectedType: string, selectedState: string, currentValue: string): string {
+  private buildConfigModalHtml(selectedKey: string, selectedType: string, selectedState: string, currentValue: string, masked = false): string {
     const escapedValue = this.escapeHtml(currentValue || '');
     const stateOptions = this.buildOptionsHtml(['ACTIVO', 'INACTIVO'], selectedState);
 
@@ -297,7 +335,7 @@ implements OnInit {
 
         <div class="config-modal-field">
           <label class="config-modal-label" for="config-valor">Valor</label>
-          <input id="config-valor" class="config-modal-input" value="${escapedValue}" placeholder="Ej. tu-token, dominio, URL o valor de integración" />
+          <input id="config-valor" class="config-modal-input" type="${masked ? 'password' : 'text'}" value="${masked ? '' : escapedValue}" placeholder="${masked ? 'Tapado · déjalo vacío para conservarlo' : 'Ej. tu-token, dominio, URL o valor de integración'}" autocomplete="off" />
         </div>
 
         <div class="config-modal-field">

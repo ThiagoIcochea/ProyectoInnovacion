@@ -49,6 +49,16 @@ public class IntegracionesController {
         return Map.of("message", service.actualizarCloudinary(body));
     }
 
+    /** Muestra los secretos completos; cada consulta consume una verificacion MFA. */
+    @PostMapping("/revelar")
+    public Map<String, String> revelar(
+            Principal principal,
+            @RequestHeader(value = "X-MFA-Authorization", required = false) String mfaActionToken
+    ) {
+        mfaService.consumeActionToken(mfaActionToken, principal.getName(), MfaService.PURPOSE_ADMIN_ACTION);
+        return service.revelarSecretos();
+    }
+
     @PostMapping("/correo/probar")
     public ResponseEntity<Map<String, String>> probarCorreo(Principal principal) {
         return ResponseEntity.ok(Map.of("message", service.probarCorreo(principal.getName())));

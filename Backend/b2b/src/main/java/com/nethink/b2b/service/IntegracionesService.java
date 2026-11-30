@@ -189,6 +189,17 @@ public class IntegracionesService {
         return "Cloudinary respondio correctamente.";
     }
 
+    /** Valores completos de los campos secretos (solo tras MFA, ver controlador). */
+    public Map<String, String> revelarSecretos() {
+        Map<String, String> out = new LinkedHashMap<>();
+        for (Definicion d : DEFINICIONES) {
+            if (!d.secreto()) continue;
+            String v = valor(d.clave());
+            out.put(d.clave(), v == null ? "" : v);
+        }
+        return out;
+    }
+
     // ── Internos ───────────────────────────────────────────────────────────
 
     private void enviarPrueba(Resend client, String from, String destino, String mensaje) {

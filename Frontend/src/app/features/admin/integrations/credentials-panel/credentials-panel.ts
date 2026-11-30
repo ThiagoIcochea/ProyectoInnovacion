@@ -51,6 +51,11 @@ export class CredentialsPanelComponent implements OnInit {
   loading = true;
   loadError = '';
 
+  /** Valores completos de los secretos tras MFA; null = aún tapados. */
+  revealed: Record<string, string> | null = null;
+  revealing = false;
+  visible = new Set<string>();
+
   grupos: GrupoVista[] = [
     {
       id: 'email',
@@ -103,10 +108,57 @@ export class CredentialsPanelComponent implements OnInit {
   private draftInicial(data: Grupo | null): Record<string, string> {
     const draft: Record<string, string> = {};
     for (const c of data?.campos ?? []) {
-      // Los secretos nunca se precargan: vacío significa "mantener el actual".
-      draft[c.clave] = c.secreto ? '' : c.valor;
+      // Sin revelar, los secretos no se precargan: vacío significa "mantener el actual".
+      draft[c.clave] = c.secreto ? (this.revealed?.[c.clave] ?? '') : c.valor;
     }
     return draft;
+  }
+
+  /** Ojito: la primera vez pide MFA y trae los valores reales; luego solo alterna visibilidad. */
+  async alternarSecreto(g: GrupoVista, c: Campo): Promise<void> {
+    if (this.revealed) {
+      this.visible.has(c.clave) ? this.visible.delete(c.clave) : this.visible.add(c.clave);
+      return;
+    }
+    if (this.revealing) return;
+    g.feedback = null;
+    const token = await this.pedirMfa(g);
+    if (!token) return;
+
+    this.revealing = true;
+    this.cdr.detectChanges();
+    this.http.post<Record<string, string>>(`${this.api}/revelar`, {}, {
+      headers: { 'X-MFA-Authorization': token }
+    }).subscribe({
+      next: (valores) => {
+        this.revealed = valores || {};
+        for (const grupo of this.grupos) {
+          for (const campo of grupo.data?.campos ?? []) {
+            if (campo.secreto && !(grupo.draft[campo.clave] || '').trim()) {
+              grupo.draft[campo.clave] = this.revealed[campo.clave] ?? '';
+            }
+          }
+        }
+        this.visible.add(c.clave);
+        this.revealing = false;
+        this.cdr.detectChanges();
+      },
+      error: (err) => {
+        this.revealing = false;
+        g.feedback = { tipo: 'error', texto: extractValidationMessage(err, 'No se pudo mostrar el valor.') };
+        this.cdr.detectChanges();
+      }
+    });
+  }
+
+  ocultarTodo(): void {
+    this.revealed = null;
+    this.visible.clear();
+    for (const g of this.grupos) {
+      const cambios = this.cambios(g);
+      g.draft = this.draftInicial(g.data);
+      Object.assign(g.draft, cambios);
+    }
   }
 
   cambios(g: GrupoVista): Record<string, string> {
@@ -115,6 +167,7 @@ export class CredentialsPanelComponent implements OnInit {
       const v = (g.draft[c.clave] ?? '').trim();
       if (!v) continue;
       if (!c.secreto && v === c.valor) continue;
+      if (c.secreto && this.revealed && v === (this.revealed[c.clave] ?? '')) continue;
       body[c.clave] = v;
     }
     return body;
@@ -144,6 +197,8 @@ export class CredentialsPanelComponent implements OnInit {
       next: (res) => {
         g.saving = false;
         g.feedback = { tipo: 'ok', texto: res?.message || 'Cambios guardados.' };
+        this.revealed = null;
+        this.visible.clear();
         this.recargarGrupo(g);
       },
       error: (err) => {
