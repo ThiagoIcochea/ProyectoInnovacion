@@ -66,7 +66,7 @@ public class SmsNotificacionService {
         String url = MACRODROID_BASE + trigger
                 + "?nombre=" + encode(nombre)
                 + "&numero=" + encode(numero)
-                + "&enlace=" + encode(enlaceEvaluacion(solicitud.getIdSolicitud()))
+                + "&enlace=" + encodeEnlace(enlaceEvaluacion(solicitud.getIdSolicitud()))
                 + "&solicitud=" + encode(codigo)
                 + "&proveedor=" + encode(proveedor);
         try {
@@ -106,6 +106,12 @@ public class SmsNotificacionService {
     }
 
     private static String encode(String v) {
-        return URLEncoder.encode(v == null ? "" : v, StandardCharsets.UTF_8);
+        return URLEncoder.encode(v == null ? "" : v, StandardCharsets.UTF_8).replace("+", "%20");
+    }
+
+    /** ':' y '/' son válidos en un query string: se dejan legibles para que el macro
+     *  pueda copiar el enlace tal cual con un regex, sin decodificarlo. */
+    private static String encodeEnlace(String v) {
+        return encode(v).replace("%3A", ":").replace("%2F", "/");
     }
 }
