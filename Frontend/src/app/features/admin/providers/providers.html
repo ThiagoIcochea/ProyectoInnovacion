@@ -92,6 +92,8 @@
 
         <div>Estado</div>
 
+        <div class="cell-actions">Acciones</div>
+
       </div>
 
       <ng-container *ngIf="loading">
@@ -99,7 +101,7 @@
           class="providers-table__row providers-table__row--skeleton"
           *ngFor="let row of skeletonRows"
         >
-          <div class="skeleton-line" *ngFor="let item of [1, 2, 3, 4, 5, 6]"></div>
+          <div class="skeleton-line" *ngFor="let item of [1, 2, 3, 4, 5, 6, 7]"></div>
         </div>
       </ng-container>
 
@@ -130,7 +132,7 @@
 
         </div>
 
-        <div>
+        <div class="cell-mail" [title]="provider?.correo">
 
           {{
             provider?.correo
@@ -195,8 +197,8 @@
 
         </div>
 
-        <div>
-          <button type="button" class="btn-secondary" (click)="abrirGestion(provider)">
+        <div class="cell-actions">
+          <button type="button" class="btn-secondary btn-manage" (click)="abrirGestion(provider)">
             Gestionar
           </button>
         </div>

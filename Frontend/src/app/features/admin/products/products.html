@@ -56,20 +56,20 @@
             role="button"
             tabindex="0"
           >
-            <div class="product-name" data-label="Producto">
+            <div class="product-name" data-label="Producto" [title]="product.name">
               {{ product.name }}
             </div>
 
             <div data-label="Marca">{{ product.brand }}</div>
             <div data-label="Categoria">{{ product.category }}</div>
             <div data-label="Proveedores">{{ product.providersCount }}</div>
-            <div data-label="Stock total">{{ product.totalStock }} und.</div>
+            <div data-label="Stock total">{{ (product.totalStock || 0) | number }} und.</div>
 
             <div data-label="Estado">
               <span
                 class="status"
                 [class.warning]="product.status === 'Stock medio'"
-                [class.danger]="product.status === 'Bajo stock'"
+                [class.danger]="product.status === 'Bajo stock' || product.status === 'INACTIVO' || product.status === 'Inactivo'"
               >
                 {{ product.status }}
               </span>
@@ -107,7 +107,7 @@
 
         <div>
           <span>Stock total</span>
-          <strong>{{ selectedProduct?.totalStock }}</strong>
+          <strong>{{ (selectedProduct?.totalStock || 0) | number }}</strong>
         </div>
 
       </div>

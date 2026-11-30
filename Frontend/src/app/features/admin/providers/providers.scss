@@ -86,10 +86,38 @@
 .providers-table__head,
 .providers-table__row {
   display: grid;
-  grid-template-columns: 1.4fr 1.5fr 0.7fr 0.9fr 0.7fr 0.9fr 0.8fr;
-  gap: 1rem;
-  padding: 1rem 1.5rem;
+  grid-template-columns: minmax(170px, 1.5fr) minmax(150px, 1.4fr) 112px 84px 84px 112px 104px;
+  gap: 0.75rem;
+  padding: 0.9rem 1.25rem;
   align-items: center;
+  min-width: 920px;
+}
+
+.providers-table {
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+}
+
+.providers-table__row > * {
+  min-width: 0;
+}
+
+.cell-mail {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--theme-text-secondary);
+}
+
+.cell-actions {
+  text-align: right;
+  justify-self: end;
+}
+
+.btn-manage {
+  white-space: nowrap;
+  transition: transform 160ms cubic-bezier(0.23, 1, 0.32, 1);
+  &:active { transform: scale(0.97); }
 }
 
 .providers-table__head {
@@ -248,6 +276,13 @@
 
   .providers-table__row {
     grid-template-columns: 1fr;
+    min-width: 0;
+    gap: 0.5rem;
+  }
+
+  .cell-actions {
+    justify-self: stretch;
+    text-align: left;
   }
 }
 

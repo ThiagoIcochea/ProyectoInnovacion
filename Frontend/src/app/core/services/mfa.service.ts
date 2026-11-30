@@ -107,23 +107,29 @@ export class MfaService {
   }
 
   private async promptForMethodSelection(): Promise<string | null> {
+    const options: Array<[MfaMethod, string, string]> = [
+      ['email', 'Correo', 'Llega en segundos a tu bandeja'],
+      ['whatsapp', 'WhatsApp', 'Mensaje al número registrado'],
+      ['sms', 'SMS', 'Mensaje de texto'],
+      ['call', 'Llamada', 'Te dictamos el código']
+    ];
     const { isConfirmed, value } = await Swal.fire({
-      icon: 'info',
       title: 'Verificación multifactor',
-      text: 'Elige el canal MFA para confirmar esta acción.',
-      input: 'select',
-      inputOptions: {
-        email: 'Correo',
-        sms: 'SMS',
-        whatsapp: 'WhatsApp',
-        call: 'Llamada'
-      },
-      inputValue: 'whatsapp',
+      html: `
+        <p class="mfa-swal-lead">Elige por dónde quieres recibir tu código.</p>
+        <div class="mfa-method-grid" role="radiogroup" aria-label="Canal de verificación">
+          ${options.map(([key, label, hint], i) => `
+            <label class="mfa-method-option">
+              <input type="radio" name="mfa-method" value="${key}" ${i === 0 ? 'checked' : ''} />
+              <span><strong>${label}</strong><small>${hint}</small></span>
+            </label>`).join('')}
+        </div>`,
       showCancelButton: true,
-      confirmButtonText: 'Continuar',
+      confirmButtonText: 'Enviar código',
       cancelButtonText: 'Cancelar',
       allowOutsideClick: false,
-      ...swalBaseOptions
+      ...swalBaseOptions,
+      preConfirm: () => (document.querySelector('input[name="mfa-method"]:checked') as HTMLInputElement | null)?.value || 'email'
     });
 
     if (!isConfirmed) {
@@ -133,36 +139,68 @@ export class MfaService {
     return String(value || 'email');
   }
 
+  /** Seis casillas de un dígito: avance automático, retroceso, flechas y pegado del código completo. */
+  private otpHtml(lead: string): string {
+    const cells = Array.from({ length: 6 }, (_, i) =>
+      `<input class="mfa-otp__cell" data-otp="${i}" inputmode="numeric" pattern="[0-9]*" maxlength="1" autocomplete="${i === 0 ? 'one-time-code' : 'off'}" aria-label="Dígito ${i + 1} de 6" />`
+    ).join('');
+    return `<p class="mfa-swal-lead">${lead}</p><div class="mfa-otp" role="group" aria-label="Código de 6 dígitos">${cells}</div>`;
+  }
+
+  private wireOtp(container: HTMLElement, onComplete: () => void): void {
+    const cells = Array.from(container.querySelectorAll<HTMLInputElement>('.mfa-otp__cell'));
+    const fill = (start: number, digits: string) => {
+      digits.split('').forEach((d, k) => { if (cells[start + k]) cells[start + k].value = d; });
+      const next = Math.min(start + digits.length, cells.length - 1);
+      cells[next].focus();
+      cells.forEach(c => c.classList.toggle('is-filled', !!c.value));
+      if (cells.every(c => c.value)) onComplete();
+    };
+    cells.forEach((cell, i) => {
+      cell.addEventListener('input', () => {
+        const digits = cell.value.replace(/\D/g, '');
+        cell.value = '';
+        if (digits) fill(i, digits.slice(0, cells.length - i));
+        cell.classList.toggle('is-filled', !!cell.value);
+        Swal.resetValidationMessage();
+      });
+      cell.addEventListener('keydown', (ev: KeyboardEvent) => {
+        if (ev.key === 'Backspace' && !cell.value && i > 0) { cells[i - 1].value = ''; cells[i - 1].classList.remove('is-filled'); cells[i - 1].focus(); ev.preventDefault(); }
+        if (ev.key === 'ArrowLeft' && i > 0) { cells[i - 1].focus(); ev.preventDefault(); }
+        if (ev.key === 'ArrowRight' && i < cells.length - 1) { cells[i + 1].focus(); ev.preventDefault(); }
+        if (ev.key === 'Enter') { Swal.clickConfirm(); }
+      });
+      cell.addEventListener('paste', (ev: ClipboardEvent) => {
+        const digits = (ev.clipboardData?.getData('text') || '').replace(/\D/g, '');
+        if (digits) { ev.preventDefault(); fill(i, digits.slice(0, cells.length - i)); }
+      });
+      cell.addEventListener('focus', () => cell.select());
+    });
+    setTimeout(() => cells[0]?.focus(), 60);
+  }
+
   private async promptForCode(channel: string, resendChallenge?: () => Promise<any>): Promise<string> {
     const prompt = async (resending = false): Promise<string> => {
       const { isConfirmed, isDenied, value } = await Swal.fire({
-        icon: 'info',
-        title: resending ? 'Reenviar código MFA' : 'Código MFA',
-        text: resending
-          ? `Se reenvió el código por ${channel}. Ingresa el nuevo código.`
-          : `Ingresa el código multifactor enviado por ${channel}.`,
-        input: 'text',
-        inputAttributes: {
-          autocomplete: 'one-time-code',
-          inputmode: 'numeric',
-          maxlength: '6',
-          pattern: '[0-9]*',
-          'aria-label': 'Codigo MFA de 6 digitos'
-        },
+        title: resending ? 'Código reenviado' : 'Ingresa tu código',
+        html: this.otpHtml(resending
+          ? `Te enviamos un nuevo código por ${channel}.`
+          : `Escribe el código de 6 dígitos que enviamos por ${channel}.`),
         showDenyButton: true,
         showCancelButton: true,
-        confirmButtonText: 'Confirmar',
-        denyButtonText: 'Reenviar',
+        confirmButtonText: 'Verificar',
+        denyButtonText: 'Reenviar código',
         cancelButtonText: 'Cancelar',
         allowOutsideClick: false,
         ...swalBaseOptions,
-        inputValidator: (candidate) => {
-          const normalized = String(candidate || '').replace(/\D/g, '');
-          if (normalized.length !== 6) {
-            return 'Ingresa el código completo.';
+        didOpen: (popup) => this.wireOtp(popup, () => setTimeout(() => Swal.clickConfirm(), 120)),
+        preConfirm: () => {
+          const code = Array.from(document.querySelectorAll<HTMLInputElement>('.mfa-otp__cell')).map(c => c.value).join('');
+          if (code.length !== 6) {
+            Swal.showValidationMessage('Completa los 6 dígitos.');
+            return false;
           }
-
-          return null;
+          return code;
         }
       });
 

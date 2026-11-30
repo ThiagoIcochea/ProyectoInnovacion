@@ -119,10 +119,10 @@
         >
 
         <div class="code">
-          RFQ-{{ rfq.idSolicitud }}
+          {{ codigoRfq(rfq) }}
         </div>
 
-        <div>
+        <div class="cell-strong" [title]="rfq.nombreCliente">
           {{ rfq.nombreCliente }}
         </div>
 
@@ -130,37 +130,17 @@
           {{ rfq.nombreEmpresa || 'Independiente' }}
         </div>
 
-        <div>
-          {{ rfq.nombreProveedor }}
+        <div [title]="rfq.nombreProveedor">
+          {{ rfq.nombreProveedor || '—' }}
+        </div>
+
+        <div class="cell-money">
+          {{ formatearMonto(rfq.total) }}
         </div>
 
         <div>
-          S/ {{ rfq.total }}
-        </div>
 
-        <div>
-
-          <span
-            class="status"
-
-            [class.warning]="
-              rfq.estado === 'PAGO_PENDIENTE'
-              || rfq.estado === 'PAGO_VALIDANDO'
-            "
-
-            [class.danger]="
-              rfq.estado === 'CANCELADA'
-            "
-
-            [class.success]="
-              rfq.estado === 'PAGADA'
-              || rfq.estado === 'COMPLETADA'
-            "
-          >
-
-            {{ formatearEstado(rfq.estado) }}
-
-          </span>
+          <span class="status" [attr.data-tone]="tonoEstado(rfq.estado)">{{ formatearEstado(rfq.estado) }}</span>
 
         </div>
 

@@ -68,7 +68,7 @@
 
         <div class="form-group">
           <label for="password">Contraseña</label>
-          <input id="password" name="password" type="password" [(ngModel)]="password"  placeholder="Ingresa tu contraseña" />
+          <input id="password" name="password" type="password" appPasswordToggle autocomplete="current-password" [(ngModel)]="password" placeholder="Ingresa tu contraseña" required />
         </div>
 
         <div class="login-form__options">
@@ -85,11 +85,12 @@
           <a routerLink="/forgot-password">Olvidaste tu contrasena?</a>
         </div>
 
-        <p class="login-error" *ngIf="errorMessage">
+        <p class="login-error" role="alert" *ngIf="errorMessage">
           {{ errorMessage }}
         </p>
 
         <button type="submit" class="btn-primary" [disabled]="loading">
+          <span class="btn-spinner" *ngIf="loading" aria-hidden="true"></span>
           {{ loading ? 'Ingresando...' : 'Ingresar' }}
         </button>
       </form>

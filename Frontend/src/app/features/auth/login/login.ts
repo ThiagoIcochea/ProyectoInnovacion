@@ -1,3 +1,4 @@
+import { PasswordToggleDirective } from '../../../shared/directives/password-toggle.directive';
 // Backend touchpoint: login request and role-based redirect after token issuance.
 import { CommonModule } from '@angular/common';
 import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
@@ -12,7 +13,7 @@ import { MobileAppDownloadComponent } from '../../../shared/mobile-app-download/
 @Component({
   selector: 'app-login',
   standalone: true,
-  imports: [CommonModule, RouterLink, FormsModule, MobileAppDownloadComponent],
+  imports: [PasswordToggleDirective, CommonModule, RouterLink, FormsModule, MobileAppDownloadComponent],
   templateUrl: './login.html',
   styleUrl: './login.scss'
 })

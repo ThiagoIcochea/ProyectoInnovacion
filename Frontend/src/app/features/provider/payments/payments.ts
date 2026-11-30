@@ -150,7 +150,26 @@ filtrarPagos(): void {
   ].some(value => (value || '').toString().toLowerCase().includes(text)));
 }
 
+/** Estado normalizado del pago (VALIDANDO, APROBADO, RECHAZADO, PENDIENTE). */
+estadoPago(p?: Payment | null): string {
+  return (p?.estado || '').toString().trim().toUpperCase().replace(/\s+/g, '_');
+}
+
+/** Solo un pago en validación (o pendiente) admite aprobar/rechazar. */
+puedeValidar(p?: Payment | null): boolean {
+  return ['VALIDANDO', 'PENDIENTE'].includes(this.estadoPago(p));
+}
+
+etiquetaEstado(p?: Payment | null): string {
+  const e = this.estadoPago(p);
+  return e === 'VALIDANDO' ? 'Por validar' : e === 'APROBADO' ? 'Aprobado' : e === 'RECHAZADO' ? 'Rechazado' : e === 'PENDIENTE' ? 'Pendiente' : (p?.estado || '—');
+}
+
+procesando = false;
+accionError = '';
+
 seleccionarPago(pago: Payment): void {
+    this.accionError = '';
     this.selectedPayment = pago;
     this.voucherZoom = 1;
   }
@@ -179,7 +198,13 @@ cerrarModal(): void {
 
 
 confirmarAccion(): void {
-  if (!this.selectedPayment) return;
+  if (!this.selectedPayment || this.procesando) return;
+  if (!this.puedeValidar(this.selectedPayment)) {
+    this.cerrarModal();
+    return;
+  }
+  this.procesando = true;
+  this.accionError = '';
 
   const idPago = this.selectedPayment.idPago;
 
@@ -211,8 +236,8 @@ aprobarPago(idPago:number): void {
       .subscribe({
 
         next: (resp) => {
-          //alert('Pago aprobado correctamente');
-
+            this.procesando = false;
+            if (this.selectedPayment) this.selectedPayment = { ...this.selectedPayment, estado: 'APROBADO' } as Payment;
             this.recargarPagos(); 
             this.cerrarModal(); 
           // recargar lista
@@ -237,11 +262,11 @@ aprobarPago(idPago:number): void {
 
         error: (err) => {
 
-          console.error(err);
-
-          //this.mostrarModal=false; 
-
-          //alert('Error al aprobar pago');
+          this.procesando = false;
+          this.accionError = err?.error?.message || 'No se pudo aprobar el pago.';
+          this.cerrarModal();
+          this.recargarPagos();
+          this.cdr.markForCheck();
 
         }
 
@@ -266,8 +291,8 @@ rechazarPago(idPago:number): void {
       .subscribe({
 
         next: (resp) => {
-          //alert('Pago no aprobado');
-
+            this.procesando = false;
+            if (this.selectedPayment) this.selectedPayment = { ...this.selectedPayment, estado: 'RECHAZADO' } as Payment;
             this.recargarPagos(); 
             this.cerrarModal(); 
           // recargar lista
@@ -292,11 +317,11 @@ rechazarPago(idPago:number): void {
 
         error: (err) => {
 
-          console.error(err);
-
-          //this.mostrarModal=false; 
-
-          //alert('Error al rechazar pago');
+          this.procesando = false;
+          this.accionError = err?.error?.message || 'No se pudo rechazar el pago.';
+          this.cerrarModal();
+          this.recargarPagos();
+          this.cdr.markForCheck();
 
         }
 

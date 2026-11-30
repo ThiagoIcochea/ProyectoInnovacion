@@ -319,9 +319,10 @@
           class="api-pill"
           [class.api-pill--ok]="estadoApi === 'OK'"
           [class.api-pill--error]="estadoApi !== 'OK'"
-          [attr.aria-label]="'Estado de API: ' + estadoApi"
-          [title]="'Estado de API: ' + estadoApi">
-          API {{ estadoApi }}
+          [attr.aria-label]="'Estado de la API del proveedor: ' + (estadoApi === 'OK' ? 'conectada' : estadoApi)"
+          [title]="estadoApi === 'OK' ? 'Tu API de catálogo responde correctamente' : 'Tu API de catálogo no responde. Revísala en Configuración API.'">
+          <i class="api-pill__dot" aria-hidden="true"></i>
+          {{ estadoApi === 'OK' ? 'API conectada' : 'API ' + (estadoApi | lowercase) }}
         </span>
       </div>
 

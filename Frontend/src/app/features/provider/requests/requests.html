@@ -129,6 +129,11 @@
             {{ processingAction === 'APROBAR' ? 'Aprobando...' : 'Aprobar pedido' }}
           </button>
         </div>
+
+        <div class="decision-done" *ngIf="!canProcessSelectedRequest() && !isProcessingSelectedRequest()" [attr.data-estado]="estadoNormalizado(selectedRequest)">
+          <strong>{{ resumenEstado(selectedRequest).titulo }}</strong>
+          <span>{{ resumenEstado(selectedRequest).detalle }}</span>
+        </div>
       </ng-container>
 
       <ng-template #noSelection>

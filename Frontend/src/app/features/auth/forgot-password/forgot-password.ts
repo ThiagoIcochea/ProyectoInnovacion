@@ -1,3 +1,4 @@
+import { PasswordToggleDirective } from '../../../shared/directives/password-toggle.directive';
 import { CommonModule } from '@angular/common';
 import { ChangeDetectorRef, Component } from '@angular/core';
 import { FormsModule } from '@angular/forms';
@@ -10,7 +11,7 @@ type MfaMethod = 'email' | 'whatsapp' | 'sms' | 'call';
 @Component({
   selector: 'app-forgot-password',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink],
+  imports: [PasswordToggleDirective, CommonModule, FormsModule, RouterLink],
   templateUrl: './forgot-password.html',
   styleUrl: '../mfa/mfa.scss'
 })

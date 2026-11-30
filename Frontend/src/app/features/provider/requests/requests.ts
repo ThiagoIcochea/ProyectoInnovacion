@@ -190,6 +190,25 @@ export class ProviderRequestsComponent implements OnInit {
 
   }
 
+  estadoNormalizado(request: any): string {
+    return this.normalizarEstado(request?.estado);
+  }
+
+  resumenEstado(request: any): { titulo: string; detalle: string } {
+    switch (this.normalizarEstado(request?.estado)) {
+      case 'PAGO_VALIDANDO':
+        return { titulo: 'Pedido aprobado · pago en validación', detalle: 'El cliente ya envió su comprobante. Revísalo en la sección Pagos.' };
+      case 'PEDIDO_APROBADO':
+        return { titulo: 'Pedido aprobado', detalle: 'Esperando que el cliente registre el pago.' };
+      case 'CANCELADA':
+      case 'PEDIDO_RECHAZADO':
+      case 'RECHAZADA':
+        return { titulo: 'Pedido cerrado', detalle: 'Esta solicitud fue cancelada o rechazada; no admite más acciones.' };
+      default:
+        return { titulo: 'Sin acciones pendientes', detalle: 'El pedido continúa en Pagos o Entregas.' };
+    }
+  }
+
   canProcessSelectedRequest(): boolean {
     return !!this.selectedRequest &&
       this.normalizarEstado(this.selectedRequest.estado) === 'PAGO_PENDIENTE' &&

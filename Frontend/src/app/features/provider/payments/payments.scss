@@ -189,7 +189,12 @@
 
 .detail-grid {
   display: grid;
-  grid-template-columns: 1fr 320px;
+  grid-template-columns: minmax(0, 1fr) minmax(260px, 320px);
+}
+
+@media (max-width: 1440px) {
+  .detail-grid { grid-template-columns: 1fr; }
+  .detail-grid .payment-info { border-right: 0; border-bottom: 1px solid var(--theme-border); }
 }
 
 .payment-info {
@@ -483,3 +488,63 @@
   }
 }
 
+
+
+/* Estado final del pago: reemplaza los botones cuando ya no hay nada que validar. */
+.validation-done {
+  display: grid;
+  gap: 0.25rem;
+  margin-top: 1rem;
+  padding: 0.9rem 1rem;
+  border-radius: 12px;
+  border: 1px solid var(--theme-border);
+  background: var(--theme-surface);
+  color: var(--theme-text-secondary);
+
+  strong { color: var(--theme-text); }
+
+  &[data-estado='APROBADO'] {
+    border-color: rgba(34, 197, 94, 0.35);
+    background: rgba(34, 197, 94, 0.08);
+    strong { color: var(--theme-success-text); }
+  }
+
+  &[data-estado='RECHAZADO'] {
+    border-color: rgba(239, 68, 68, 0.35);
+    background: rgba(239, 68, 68, 0.08);
+    strong { color: var(--theme-danger-text); }
+  }
+}
+
+.action-error {
+  margin: 0.75rem 0 0;
+  padding: 0.7rem 0.9rem;
+  border-radius: 10px;
+  background: rgba(239, 68, 68, 0.1);
+  color: var(--theme-danger-text);
+}
+
+.status-pill[data-estado='APROBADO'] { color: var(--theme-success-text); }
+.status-pill[data-estado='RECHAZADO'] { color: var(--theme-danger-text); }
+.status-pill[data-estado='VALIDANDO'] { color: var(--theme-warning-text); }
+
+.payment-meta .state-chip {
+  font-style: normal;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.22rem 0.55rem;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 800;
+  white-space: nowrap;
+  color: var(--theme-warning-text);
+  background: color-mix(in srgb, currentColor 14%, transparent);
+
+  &::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+  &[data-estado='APROBADO'] { color: var(--theme-success-text); }
+  &[data-estado='RECHAZADO'] { color: var(--theme-danger-text); }
+}
+
+.voucher-preview, .voucher-card { min-width: 0; overflow: hidden; }
+.voucher-image { max-width: 100%; object-fit: contain; }

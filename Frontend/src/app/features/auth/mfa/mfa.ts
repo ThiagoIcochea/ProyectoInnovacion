@@ -16,7 +16,16 @@ type MfaMethod = 'email' | 'sms' | 'whatsapp' | 'call';
 })
 export class MfaComponent implements OnInit, OnDestroy {
 
-  code = '';
+  private slots: string[] = ['', '', '', '', '', ''];
+
+  get code(): string {
+    return this.slots.join('');
+  }
+
+  set code(value: string) {
+    const d = (value || '').replace(/\D/g, '').slice(0, 6).split('');
+    this.slots = Array.from({ length: 6 }, (_, i) => d[i] || '');
+  }
   readonly digitSlots = Array.from({ length: 6 });
   method: MfaMethod = 'email';
   loading = false;
@@ -64,7 +73,7 @@ export class MfaComponent implements OnInit, OnDestroy {
   }
 
   getDigit(index: number): string {
-    return this.code[index] || '';
+    return this.slots[index] || '';
   }
 
   updateDigit(event: Event, index: number): void {
@@ -76,15 +85,14 @@ export class MfaComponent implements OnInit, OnDestroy {
       return;
     }
 
-    const digits = this.code.padEnd(6, ' ').split('');
-    digits[index] = value || ' ';
-    this.code = digits.join('').replace(/\s/g, '').slice(0, 6);
+    this.slots[index] = value;
     input.value = value;
     this.errorMessage = '';
 
     if (value && index < 5) {
       this.focusDigit(index + 1);
     }
+    this.autoSubmit();
   }
 
   handleDigitKeydown(event: KeyboardEvent, index: number): void {
@@ -183,20 +191,23 @@ export class MfaComponent implements OnInit, OnDestroy {
   }
 
   private setCodeFrom(index: number, value: string): void {
-    const digits = this.code.padEnd(6, ' ').split('');
     value.replace(/\D/g, '').slice(0, 6 - index).split('').forEach((digit, offset) => {
-      digits[index + offset] = digit;
+      this.slots[index + offset] = digit;
     });
 
-    this.code = digits.join('').replace(/\s/g, '').slice(0, 6);
     this.errorMessage = '';
     this.focusDigit(Math.min(index + value.length, 5));
+    this.autoSubmit();
   }
 
   private removeDigit(index: number): void {
-    const digits = this.code.padEnd(6, ' ').split('');
-    digits[index] = ' ';
-    this.code = digits.join('').replace(/\s/g, '').slice(0, 6);
+    this.slots[index] = '';
+  }
+
+  private autoSubmit(): void {
+    if (!this.loading && /^\d{6}$/.test(this.code)) {
+      setTimeout(() => this.verify(), 120);
+    }
   }
 
   private focusDigit(index: number): void {

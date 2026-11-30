@@ -1,3 +1,4 @@
+import { PasswordToggleDirective } from '../../../shared/directives/password-toggle.directive';
 // Backend touchpoint: client registration payload sent to /api/usuarios/register.
 import { CommonModule } from '@angular/common';
 import { Component } from '@angular/core';
@@ -9,7 +10,7 @@ import { APP_API_BASE_URL, APP_ROUTE_PATHS } from '../../../core/constants/app.c
 @Component({
   selector: 'app-register-client',
   standalone: true,
-  imports: [
+  imports: [PasswordToggleDirective, 
     CommonModule,
     RouterLink,
     FormsModule

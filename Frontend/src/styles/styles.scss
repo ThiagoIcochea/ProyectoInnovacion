@@ -51,3 +51,38 @@ body.light-theme {
     print-color-adjust: exact;
   }
 }
+
+/* Password visibility toggle (PasswordToggleDirective) */
+.pw-field {
+  position: relative;
+  display: block;
+  width: 100%;
+
+  > input {
+    width: 100%;
+    padding-right: 2.9rem !important;
+  }
+}
+
+.pw-field__toggle {
+  position: absolute;
+  top: 50%;
+  right: 0.4rem;
+  transform: translateY(-50%);
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--theme-text-secondary, #94a3b8);
+  cursor: pointer;
+  transition: background-color 160ms ease, color 160ms ease, transform 160ms cubic-bezier(0.23, 1, 0.32, 1);
+
+  svg { width: 19px; height: 19px; }
+
+  &:hover { color: var(--theme-text, #e2e8f0); background: var(--theme-surface-soft, rgba(148, 163, 184, 0.12)); }
+  &:active { transform: translateY(-50%) scale(0.94); }
+  &:focus-visible { outline: 2px solid var(--theme-accent, #3b82f6); outline-offset: 1px; }
+}

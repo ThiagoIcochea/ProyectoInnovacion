@@ -181,11 +181,63 @@ implements OnInit {
     ).length;
   }
 
+  codigoRfq(rfq: any): string {
+    if (rfq?.codigo) return rfq.codigo;
+    const anio = rfq?.fechaCreacion ? new Date(rfq.fechaCreacion).getFullYear() : new Date().getFullYear();
+    return `RFQ-${anio}-${String(rfq?.idSolicitud ?? 0).padStart(4, '0')}`;
+  }
+
+  formatearMonto(valor: any): string {
+    const n = Number(valor);
+    if (!isFinite(n) || n <= 0) return '—';
+    return 'S/ ' + n.toLocaleString('es-PE', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  }
+
+  private normalizarEstado(estado: string): string {
+    return (estado || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim().toUpperCase().replace(/\s+/g, '_');
+  }
+
+  tonoEstado(estado: string): string {
+    const e = this.normalizarEstado(estado);
+    if (['PAGADA', 'PAGADO', 'COMPLETADA', 'ENTREGADA', 'ENTREGADO', 'CONFIRMADA', 'ACEPTADA', 'PEDIDO_APROBADO'].includes(e)) return 'success';
+    if (['PAGO_PENDIENTE', 'PAGO_VALIDANDO', 'VALIDANDO_PAGO', 'COTIZADA', 'ESPERANDO_ENVIO', 'CREADA'].includes(e)) return 'warning';
+    if (['CANCELADA', 'RECHAZADA', 'NO_ENTREGADA', 'PEDIDO_RECHAZADO', 'VENCIDA', 'EN_RECLAMO', 'RECLAMO_ABIERTO', 'RECLAMO_EN_REVISION'].includes(e)) return 'danger';
+    if (['EN_PREPARACION', 'EN_CAMINO'].includes(e)) return 'info';
+    return 'neutral';
+  }
+
   formatearEstado(
     estado: string
   ): string {
 
     switch (estado) {
+      case 'CREADA':
+        return 'Creada';
+      case 'COTIZADA':
+        return 'Cotizada';
+      case 'ACEPTADA':
+        return 'Aceptada';
+      case 'RECHAZADA':
+        return 'Rechazada';
+      case 'CONFIRMADA':
+        return 'Confirmada';
+      case 'EN_PREPARACION':
+        return 'En preparación';
+      case 'ESPERANDO_ENVIO':
+        return 'Esperando envío';
+      case 'NO_ENTREGADA':
+        return 'No entregada';
+      case 'PEDIDO_APROBADO':
+        return 'Pedido aprobado';
+      case 'PEDIDO_RECHAZADO':
+        return 'Pedido rechazado';
+      case 'EN_RECLAMO':
+      case 'RECLAMO_ABIERTO':
+        return 'En reclamo';
+      case 'RECLAMO_EN_REVISION':
+        return 'Reclamo en revisión';
+      case 'VENCIDA':
+        return 'Vencida';
 
       case 'PAGO_PENDIENTE':
         return 'Pago pendiente';
@@ -209,7 +261,7 @@ implements OnInit {
         return 'Completada';
 
       default:
-        return estado;
+        return (estado || '—').replace(/_/g, ' ').toLowerCase().replace(/^./, c => c.toUpperCase());
     }
   }
 

@@ -28,8 +28,17 @@
 
 .products-grid {
   display: grid;
-  grid-template-columns: 1fr 360px;
-  gap: 1.5rem;
+  grid-template-columns: minmax(0, 1fr) minmax(300px, 340px);
+  gap: 1.25rem;
+  align-items: start;
+}
+
+.products-grid > .detail-card {
+  position: sticky;
+  top: 88px;
+  max-height: calc(100dvh - 110px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
 }
 
 .products-card,
@@ -84,11 +93,23 @@
 .products-table__head,
 .products-table__row {
   display: grid;
-  grid-template-columns: 2fr 0.8fr 0.9fr 0.8fr 0.8fr 1fr;
-  gap: 1rem;
-  padding: 1rem 1.5rem;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 0.9fr) minmax(0, 1fr) 72px 100px 96px;
+  gap: 0.85rem;
+  padding: 0.85rem 1.25rem;
   align-items: center;
-  min-width: 760px;
+  min-width: 0;
+}
+
+.products-table__row > div {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.products-table__head > div:nth-child(n + 4),
+.products-table__row > div:nth-child(n + 4) {
+  text-align: center;
 }
 
 .products-table__head {
@@ -631,6 +652,15 @@
     gap: 0.75rem;
     min-width: 0;
     overflow-wrap: anywhere;
+    white-space: normal;
+    overflow: visible;
+    text-align: left;
+  }
+
+  .products-grid > .detail-card {
+    position: static;
+    max-height: none;
+    overflow: visible;
   }
 
   .products-table__row:not(.products-table__row--skeleton) > div::before {

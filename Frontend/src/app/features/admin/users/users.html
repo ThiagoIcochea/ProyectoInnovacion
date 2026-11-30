@@ -137,7 +137,7 @@
 
         </div>
 
-        <div>
+        <div class="cell-mail" [title]="user?.correo">
 
           {{ user?.correo }}
 
@@ -145,7 +145,7 @@
 
         <div>
 
-          {{ user?.rol }}
+          <span class="role-chip" [attr.data-role]="user?.rol">{{ etiquetaRol(user?.rol) }}</span>
 
         </div>
 
@@ -155,7 +155,7 @@
             class="status"
 
             [class.pending]="
-              user?.estado === 'PENDIENTE'
+              user?.estado === 'PENDIENTE' || user?.estado === 'INACTIVO'
             "
 
             [class.suspended]="

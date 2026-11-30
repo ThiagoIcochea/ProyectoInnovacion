@@ -329,3 +329,39 @@
 }
 
 
+
+.cell-mail {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--theme-text-secondary);
+}
+
+.role-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.3rem 0.65rem;
+  border-radius: 8px;
+  font-size: 0.76rem;
+  font-weight: 700;
+  border: 1px solid var(--theme-border);
+  background: var(--theme-surface-soft);
+  color: var(--theme-text);
+  white-space: nowrap;
+
+  &::before {
+    content: '';
+    width: 6px;
+    height: 6px;
+    border-radius: 2px;
+    background: var(--role-tone, #94a3b8);
+  }
+
+  &[data-role='ADMIN'], &[data-role='ADMINISTRADOR'] { --role-tone: #a855f7; }
+  &[data-role='PROVEEDOR'] { --role-tone: #00a888; }
+  &[data-role='CLIENTE'] { --role-tone: #338ced; }
+}
+
+.users-table__row > * { min-width: 0; }

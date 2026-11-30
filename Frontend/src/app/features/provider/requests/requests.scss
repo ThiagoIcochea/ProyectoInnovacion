@@ -471,3 +471,24 @@
 }
 
 
+
+.decision-done {
+  display: grid;
+  gap: 0.25rem;
+  margin-top: 1rem;
+  padding: 0.9rem 1rem;
+  border-radius: 12px;
+  border: 1px solid var(--theme-border);
+  background: var(--theme-surface-soft);
+  border-left: 3px solid var(--theme-accent);
+
+  strong { color: var(--theme-text); font-size: 0.95rem; }
+  span { color: var(--theme-text-secondary); font-size: 0.86rem; }
+
+  &[data-estado='CANCELADA'], &[data-estado='PEDIDO_RECHAZADO'], &[data-estado='RECHAZADA'] {
+    border-left-color: var(--theme-danger-text);
+  }
+  &[data-estado='PAGO_VALIDANDO'], &[data-estado='PEDIDO_APROBADO'] {
+    border-left-color: var(--theme-success-text);
+  }
+}

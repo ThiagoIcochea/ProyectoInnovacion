@@ -393,4 +393,9 @@ implements OnInit {
       apellidos: parts.slice(2).join(' ')
     };
   }
+
+  etiquetaRol(rol: string): string {
+    const m: Record<string, string> = { ADMIN: 'Administrador', ADMINISTRADOR: 'Administrador', PROVEEDOR: 'Proveedor', CLIENTE: 'Cliente' };
+    return m[(rol || '').toUpperCase()] || rol || '—';
+  }
 }

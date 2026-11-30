@@ -95,7 +95,7 @@
           <div class="form-grid form-grid--2">
             <div class="form-group" [class.has-error]="isMissing(password)">
               <label for="password">Contrase&ntilde;a</label>
-              <input id="password" type="password" [(ngModel)]="password" name="password" placeholder="Ingresa una contrasena" required />
+              <input id="password" type="password" appPasswordToggle [(ngModel)]="password" name="password" placeholder="Ingresa una contrasena" required />
               <small *ngIf="isMissing(password)">Campo obligatorio.</small>
             </div>
 

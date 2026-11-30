@@ -1,3 +1,4 @@
+import { PasswordToggleDirective } from '../../../shared/directives/password-toggle.directive';
 import { RucLookupComponent, EmpresaRuc } from '../../../shared/ruc-lookup/ruc-lookup';
 // Backend touchpoint: provider registration payload, payment methods and certifications.
 import { CommonModule } from '@angular/common';
@@ -11,7 +12,7 @@ import { Router, RouterLink } from '@angular/router';
 @Component({
   selector: 'app-register-provider',
   standalone: true,
-  imports: [RucLookupComponent, CommonModule, FormsModule, HttpClientModule],
+  imports: [PasswordToggleDirective, RucLookupComponent, CommonModule, FormsModule, HttpClientModule],
   templateUrl: './register-provider.html',
   styleUrl: './register-provider.scss'
 })
