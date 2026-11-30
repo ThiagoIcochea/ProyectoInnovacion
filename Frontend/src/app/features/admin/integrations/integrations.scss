@@ -29,6 +29,12 @@
   }
 }
 
+.section-title {
+  margin: 0.5rem 0 -0.5rem;
+  color: var(--theme-text);
+  font-size: 1.25rem;
+}
+
 .integration-grid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
@@ -134,6 +140,20 @@
 }
 
 @media (max-width: 720px) {
+  .page-header {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 1rem;
+
+    h1 {
+      font-size: 1.6rem;
+    }
+
+    .btn-primary {
+      width: 100%;
+    }
+  }
+
   .integration-grid {
     grid-template-columns: 1fr;
   }

@@ -14,11 +14,12 @@ import {
 import { APP_API_BASE_URL } from '../../../core/constants/app.constants';
 import { extractValidationMessage } from '../../../core/utils/form-validation';
 import { MfaService } from '../../../core/services/mfa.service';
+import { CredentialsPanelComponent } from './credentials-panel/credentials-panel';
 
 @Component({
   selector: 'app-admin-integrations',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, CredentialsPanelComponent],
   templateUrl: './integrations.html',
   styleUrl: './integrations.scss'
 })

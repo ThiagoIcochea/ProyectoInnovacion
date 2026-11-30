@@ -15,15 +15,16 @@ public class EmailServiceImpl implements EmailService {
     @Autowired
     private ConfigService configService;
 
+    @Autowired
+    private IntegracionesService integraciones;
+
+    /** API key vigente: configuracion_sistema primero, variable de entorno RESEND_API_KEY como respaldo. */
     private Resend getResendClient() {
+        return integraciones.resend();
+    }
 
-        String apiKey = configService.getValor("RESEND_API_KEY");
-
-        if (apiKey == null || apiKey.isBlank()) {
-            throw new RuntimeException("No existe RESEND_API_KEY en configuracion_sistema");
-        }
-
-        return new Resend(apiKey);
+    private String remitente() {
+        return integraciones.remitente();
     }
 
     @Async
@@ -79,7 +80,7 @@ public class EmailServiceImpl implements EmailService {
             );
 
             CreateEmailOptions params = CreateEmailOptions.builder()
-                    .from("NETHINK B2B <notificaciones@freecodingvibes.shop>")
+                    .from(remitente())
                     .to(solicitud.getUsuario().getCorreo())
                     .subject("Confirmación de Solicitud - NETHINK B2B")
                     .html(html)
@@ -143,7 +144,7 @@ public class EmailServiceImpl implements EmailService {
             if (correoProveedor == null || correoProveedor.isBlank()) return;
 
             CreateEmailOptions params = CreateEmailOptions.builder()
-                    .from("NETHINK B2B <notificaciones@freecodingvibes.shop>")
+                    .from(remitente())
                     .to(correoProveedor)
                     .subject("Nueva Solicitud Pendiente - NETHINK B2B")
                     .html(html)
@@ -209,7 +210,7 @@ public class EmailServiceImpl implements EmailService {
                         solicitud.getIdSolicitud());
 
             CreateEmailOptions params = CreateEmailOptions.builder()
-                    .from("NETHINK B2B <notificaciones@freecodingvibes.shop>")
+                    .from(remitente())
                     .to(solicitud.getUsuario().getCorreo())
                     .subject("Califica tu entrega - NETHINK B2B")
                     .html(html)
@@ -259,7 +260,7 @@ public class EmailServiceImpl implements EmailService {
             if (correoProveedor == null || correoProveedor.isBlank()) return;
 
             CreateEmailOptions params = CreateEmailOptions.builder()
-                    .from("NETHINK B2B <notificaciones@freecodingvibes.shop>")
+                    .from(remitente())
                     .to(correoProveedor)
                     .subject("Reclamo por demora - " + solicitud.getCodigoRecepcion())
                     .html(html)
@@ -324,7 +325,7 @@ public class EmailServiceImpl implements EmailService {
             );
 
             CreateEmailOptions params = CreateEmailOptions.builder()
-                    .from("NETHINK B2B <notificaciones@freecodingvibes.shop>")
+                    .from(remitente())
                     .to(usuario.getCorreo())
                     .subject("Registro exitoso - NETHINK B2B")
                     .html(html)
@@ -394,7 +395,7 @@ public class EmailServiceImpl implements EmailService {
             );
 
             CreateEmailOptions params = CreateEmailOptions.builder()
-                    .from("NETHINK B2B <notificaciones@freecodingvibes.shop>")
+                    .from(remitente())
                     .to(usuario.getCorreo())
                     .subject("Proveedor registrado - NETHINK B2B")
                     .html(html)
@@ -431,7 +432,7 @@ public class EmailServiceImpl implements EmailService {
             );
 
             CreateEmailOptions params = CreateEmailOptions.builder()
-                    .from("NETHINK B2B <notificaciones@freecodingvibes.shop>")
+                    .from(remitente())
                     .to(solicitud.getUsuario().getCorreo())
                     .subject(asunto == null ? "Actualizacion - NETHINK B2B" : asunto)
                     .html(html)
@@ -467,7 +468,7 @@ public class EmailServiceImpl implements EmailService {
             );
 
             CreateEmailOptions params = CreateEmailOptions.builder()
-                    .from("NETHINK B2B <notificaciones@freecodingvibes.shop>")
+                    .from(remitente())
                     .to(usuario.getCorreo())
                     .subject(asunto == null ? "Datos actualizados - NETHINK B2B" : asunto)
                     .html(html)
@@ -518,7 +519,7 @@ public class EmailServiceImpl implements EmailService {
             Resend resend = getResendClient();
             if (solicitud.getUsuario() != null && solicitud.getUsuario().getCorreo() != null) {
                 resend.emails().send(CreateEmailOptions.builder()
-                        .from("NETHINK B2B <notificaciones@freecodingvibes.shop>")
+                        .from(remitente())
                         .to(solicitud.getUsuario().getCorreo())
                         .subject(asunto)
                         .html(htmlCliente)
@@ -529,7 +530,7 @@ public class EmailServiceImpl implements EmailService {
                     && solicitud.getProveedor().getUsuario() != null
                     && solicitud.getProveedor().getUsuario().getCorreo() != null) {
                 resend.emails().send(CreateEmailOptions.builder()
-                        .from("NETHINK B2B <notificaciones@freecodingvibes.shop>")
+                        .from(remitente())
                         .to(solicitud.getProveedor().getUsuario().getCorreo())
                         .subject(asunto)
                         .html(htmlProveedor)
@@ -564,7 +565,7 @@ public class EmailServiceImpl implements EmailService {
             Resend resend = getResendClient();
             if (solicitud.getUsuario() != null && solicitud.getUsuario().getCorreo() != null) {
                 resend.emails().send(CreateEmailOptions.builder()
-                        .from("NETHINK B2B <notificaciones@freecodingvibes.shop>")
+                        .from(remitente())
                         .to(solicitud.getUsuario().getCorreo())
                         .subject("Reclamo actualizado - NETHINK B2B")
                         .html(html)
@@ -575,7 +576,7 @@ public class EmailServiceImpl implements EmailService {
                     && solicitud.getProveedor().getUsuario() != null
                     && solicitud.getProveedor().getUsuario().getCorreo() != null) {
                 resend.emails().send(CreateEmailOptions.builder()
-                        .from("NETHINK B2B <notificaciones@freecodingvibes.shop>")
+                        .from(remitente())
                         .to(solicitud.getProveedor().getUsuario().getCorreo())
                         .subject("Reclamo actualizado - NETHINK B2B")
                         .html(html)
@@ -611,7 +612,7 @@ public class EmailServiceImpl implements EmailService {
                     """.formatted(codigo, canal, minutosExpiracion, proposito);
 
             CreateEmailOptions params = CreateEmailOptions.builder()
-                    .from("NETHINK B2B <notificaciones@freecodingvibes.shop>")
+                    .from(remitente())
                     .to(correo)
                     .subject("Codigo MFA - NETHINK B2B")
                     .html(html)
@@ -646,7 +647,7 @@ public class EmailServiceImpl implements EmailService {
                     """.formatted(proveedor, correoProveedor, reclamos);
 
             CreateEmailOptions params = CreateEmailOptions.builder()
-                    .from("NETHINK B2B <notificaciones@freecodingvibes.shop>")
+                    .from(remitente())
                     .to(correoAdmin)
                     .subject("Proveedor suspendido - NETHINK B2B")
                     .html(html)
@@ -721,7 +722,7 @@ public void enviarAlertaStockBajo(ProveedorProducto proveedorProducto) {
         );
 
         CreateEmailOptions params = CreateEmailOptions.builder()
-                .from("NETHINK B2B <notificaciones@freecodingvibes.shop>")
+                .from(remitente())
                 .to(proveedorProducto.getProveedor().getUsuario().getCorreo())
                 .subject("⚠ Stock Bajo - " + proveedorProducto.getProducto().getNombre())
                 .html(html)
@@ -795,7 +796,7 @@ public void enviarAlertaSinStock(ProveedorProducto proveedorProducto) {
         );
 
         CreateEmailOptions params = CreateEmailOptions.builder()
-                .from("NETHINK B2B <notificaciones@freecodingvibes.shop>")
+                .from(remitente())
                 .to(proveedorProducto.getProveedor().getUsuario().getCorreo())
                 .subject("🚨 Producto sin Stock")
                 .html(html)
@@ -873,7 +874,7 @@ public void enviarAlertaReposicionStock(
         );
 
         CreateEmailOptions params = CreateEmailOptions.builder()
-                .from("NETHINK B2B <notificaciones@freecodingvibes.shop>")
+                .from(remitente())
                 .to(proveedorProducto.getProveedor().getUsuario().getCorreo())
                 .subject("✅ Inventario actualizado")
                 .html(html)

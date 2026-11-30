@@ -24,11 +24,13 @@ import { APP_API_BASE_URL, APP_ROUTE_PATHS, APP_STORAGE_KEYS } from '../../core/
 import { ProviderShellDataService } from '../../core/services/provider-shell-data.service';
 import { ThemeService } from '../../core/services/theme.service';
 import { VoiceAssistantComponent } from '../../shared/voice-assistant/voice-assistant';
+import { MobileAppDownloadComponent } from '../../shared/mobile-app-download/mobile-app-download';
 
 @Component({
   selector: 'app-main-layout',
   standalone: true,
   imports: [
+    MobileAppDownloadComponent,
     CommonModule,
     FormsModule,
     RouterOutlet,

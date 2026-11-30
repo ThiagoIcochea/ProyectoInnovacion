@@ -64,6 +64,16 @@
   padding: 3rem;
 }
 
+.login-page__right {
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.login-app-download {
+  width: 100%;
+  max-width: 460px;
+}
+
 .brand-block {
   max-width: 560px;
 }
@@ -296,7 +306,8 @@
 
   .login-page__right {
     min-height: 100vh;
-    padding: 1rem;
+    padding: 4rem 1rem 1.5rem;
+    justify-content: flex-start;
   }
 
   .login-card {

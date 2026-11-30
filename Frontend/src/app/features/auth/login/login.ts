@@ -7,11 +7,12 @@ import { HttpClient } from '@angular/common/http';
 import { timeout } from 'rxjs';
 import { APP_API_BASE_URL, APP_ROUTE_PATHS, APP_STORAGE_KEYS } from '../../../core/constants/app.constants';
 import { ThemeService } from '../../../core/services/theme.service';
+import { MobileAppDownloadComponent } from '../../../shared/mobile-app-download/mobile-app-download';
 
 @Component({
   selector: 'app-login',
   standalone: true,
-  imports: [CommonModule, RouterLink, FormsModule],
+  imports: [CommonModule, RouterLink, FormsModule, MobileAppDownloadComponent],
   templateUrl: './login.html',
   styleUrl: './login.scss'
 })

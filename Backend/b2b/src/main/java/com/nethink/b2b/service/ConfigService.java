@@ -19,6 +19,16 @@ public class ConfigService {
     @Autowired
     private ConfiguracionRepository repo;
 
+    @Autowired(required = false)
+    private org.springframework.context.ApplicationEventPublisher events;
+
+    private void guardar(Configuracion config) {
+        repo.save(config);
+        if (events != null) {
+            events.publishEvent(new IntegracionesService.ConfiguracionActualizadaEvent(config.getClave()));
+        }
+    }
+
     public String getValor(String clave) {
         return repo.findByClave(clave)
                 .map(Configuracion::getValor)
@@ -32,7 +42,7 @@ public class ConfigService {
         config.setClave(clave);
         config.setValor(valor);
 
-        repo.save(config);
+        guardar(config);
     }
 
     public void crear(String clave, String valor, String tipo, String estado) {
@@ -49,25 +59,31 @@ public class ConfigService {
         config.setTipo(normalizarTipo(tipo));
         config.setEstado(normalizarEstado(estado));
 
-        repo.save(config);
+        guardar(config);
     }
 
     public void eliminar(Integer id) {
         repo.deleteById(id);
+        if (events != null) {
+            events.publishEvent(new IntegracionesService.ConfiguracionActualizadaEvent(null));
+        }
     }
     
     public List<ConfiguracionResponse> listar() {
 
     return repo.findAll()
             .stream()
+            // Correo y Cloudinary se gestionan en su propio panel con valores enmascarados.
+            .filter(config -> config.getClave() == null
+                    || !IntegracionesService.CLAVES.contains(config.getClave().toUpperCase(Locale.ROOT)))
             .map(config -> {
 
                 boolean testeable =
-                        config.getTipo().equals("API")
-                        || config.getTipo().equals("URL")
-                        || config.getTipo().equals("IA")
-                        || config.getTipo().equals("API_REST")
-                        || config.getTipo().equals("API_IA");
+                        "API".equals(config.getTipo())
+                        || "URL".equals(config.getTipo())
+                        || "IA".equals(config.getTipo())
+                        || "API_REST".equals(config.getTipo())
+                        || "API_IA".equals(config.getTipo());
 
                 return new ConfiguracionResponse(
                         config.getId(),
@@ -105,7 +121,7 @@ public class ConfigService {
             config.setEstado(normalizarEstado(estado));
         }
 
-        repo.save(config);
+        guardar(config);
     }
     
 private String normalizarClave(String clave) {

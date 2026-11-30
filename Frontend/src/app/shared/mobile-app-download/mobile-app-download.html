@@ -1,0 +1,51 @@
+<ng-template #androidIcon>
+  <svg viewBox="0 0 24 24" aria-hidden="true">
+    <path d="M6.5 10.5v6.25A1.25 1.25 0 0 0 7.75 18H9v2.25a1 1 0 0 0 2 0V18h2v2.25a1 1 0 0 0 2 0V18h1.25a1.25 1.25 0 0 0 1.25-1.25V10.5h-11Z M6.5 9.5a5.5 5.5 0 0 1 11 0h-11Z M8.2 4.2l1.2 1.9 M15.8 4.2l-1.2 1.9 M4.5 11v4.5 M19.5 11v4.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="10" cy="7.75" r="0.8" fill="currentColor"/>
+    <circle cx="14" cy="7.75" r="0.8" fill="currentColor"/>
+  </svg>
+</ng-template>
+
+<ng-template #downloadIcon>
+  <svg viewBox="0 0 24 24" aria-hidden="true">
+    <path d="M12 4v11m0 0 4.5-4.5M12 15l-4.5-4.5M5 19.5h14" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+  </svg>
+</ng-template>
+
+<section *ngIf="variant === 'card'" class="app-dl" aria-labelledby="app-dl-title">
+  <span class="app-dl__icon"><ng-container *ngTemplateOutlet="androidIcon"></ng-container></span>
+
+  <div class="app-dl__body">
+    <h2 id="app-dl-title">Lleva Nethink en tu Android</h2>
+    <p>Cotiza, aprueba pagos y sigue tus entregas desde el teléfono con la misma cuenta.</p>
+    <dl class="app-dl__meta" [attr.aria-busy]="loading">
+      <div *ngIf="release?.version"><dt>Versión</dt><dd>{{ release?.version }}</dd></div>
+      <div *ngIf="release?.sizeLabel"><dt>Tamaño</dt><dd>{{ release?.sizeLabel }}</dd></div>
+      <div *ngIf="release?.publishedAt"><dt>Publicada</dt><dd>{{ release?.publishedAt }}</dd></div>
+      <div><dt>Requiere</dt><dd>{{ minAndroid }}</dd></div>
+    </dl>
+  </div>
+
+  <div class="app-dl__cta">
+    <a class="app-dl__button" [href]="href" [attr.download]="release?.fileName || null" rel="noopener">
+      <ng-container *ngTemplateOutlet="downloadIcon"></ng-container>
+      {{ release ? 'Descargar APK' : (loading ? 'Descargar APK' : 'Ver última versión') }}
+    </a>
+    <small>Al instalar, permite “orígenes desconocidos” si Android lo solicita.</small>
+  </div>
+</section>
+
+<a
+  *ngIf="variant === 'compact'"
+  class="app-dl-compact"
+  [href]="href"
+  [attr.download]="release?.fileName || null"
+  rel="noopener"
+  [attr.aria-label]="release ? 'Descargar app Android, versión ' + release.version + ', ' + release.sizeLabel : 'Descargar app Android, última versión'">
+  <span class="app-dl-compact__icon"><ng-container *ngTemplateOutlet="androidIcon"></ng-container></span>
+  <span class="app-dl-compact__text">
+    <strong>App Android</strong>
+    <small>{{ release ? 'v' + release.version + (release.sizeLabel ? ' · ' + release.sizeLabel : '') : 'Última versión' }}</small>
+  </span>
+  <span class="app-dl-compact__arrow"><ng-container *ngTemplateOutlet="downloadIcon"></ng-container></span>
+</a>

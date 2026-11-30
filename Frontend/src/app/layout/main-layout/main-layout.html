@@ -259,6 +259,7 @@
     </ng-container>
 
     <div class="sidebar__footer">
+      <app-mobile-app-download variant="compact"></app-mobile-app-download>
       <button
         type="button"
         class="sidebar__link sidebar__link--logout"
@@ -514,7 +515,7 @@
     </form>
   </section>
 
-  <app-voice-assistant></app-voice-assistant>
+  <app-voice-assistant [class.voice-hidden]="menuMovilAbierto"></app-voice-assistant>
 </div>
 
 

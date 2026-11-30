@@ -3,6 +3,13 @@ export const APP_API_BASE_URL = 'https://proyectoinnovacion.onrender.com/api';
 export const APP_API_ORIGIN = 'https://proyectoinnovacion.onrender.com';
 export const APP_FRONTEND_ORIGIN = 'https://proyectoinnovacion-1.onrender.com';
 
+// App móvil (ProyectoIntegradorII): la descarga se resuelve contra el último release publicado en GitHub.
+export const MOBILE_APP_RELEASE = {
+  latestApi: 'https://api.github.com/repos/ThiagoIcochea/ProyectoIntegradorII/releases/latest',
+  latestPage: 'https://github.com/ThiagoIcochea/ProyectoIntegradorII/releases/latest',
+  minAndroid: 'Android 7.0+'
+} as const;
+
 export const APP_STORAGE_KEYS = {
   token: 'token',
   role: 'rol',
