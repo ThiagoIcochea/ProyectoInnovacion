@@ -204,6 +204,14 @@
                 </option>
               </select>
 
+              <ng-container *ngIf="accionSolicitud === 'CAMBIAR_ESTADO'">
+                <label for="estadoDestino">Pasar la solicitud a</label>
+                <select id="estadoDestino" [(ngModel)]="estadoDestino">
+                  <option value="" disabled>Selecciona un estado</option>
+                  <option *ngFor="let op of getEstadosDestino(); trackBy: trackOptionValue" [value]="op.value">{{ op.label }}</option>
+                </select>
+              </ng-container>
+
               <label for="codigoEntrega" *ngIf="debeSolicitarCodigoEntrega()">Código de entrega</label>
               <input
                 id="codigoEntrega"

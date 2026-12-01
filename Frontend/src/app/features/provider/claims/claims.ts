@@ -21,6 +21,8 @@ export class ProviderClaimsComponent implements OnInit {
   resolucion = '';
   accionSolicitud = 'MANTENER';
   codigoEntrega = '';
+  /** Estado destino cuando la acción es "Pasar a otro estado" (p. ej. En preparación para un nuevo envío). */
+  estadoDestino = '';
   guardando = false;
   cargando = false;
   errorMessage = '';
@@ -118,6 +120,11 @@ export class ProviderClaimsComponent implements OnInit {
       return;
     }
 
+    if (this.accionSolicitud === 'CAMBIAR_ESTADO' && (this.estadoSeleccionado === 'RESUELTO' || this.estadoSeleccionado === 'RECHAZADO') && !this.estadoDestino) {
+      this.errorMessage = 'Selecciona el estado al que pasará la solicitud.';
+      return;
+    }
+
     if (this.debeSolicitarCodigoEntrega() && !this.codigoEntrega.trim()) {
       this.errorMessage = 'Debes ingresar el código de entrega.';
       return;
@@ -136,8 +143,9 @@ export class ProviderClaimsComponent implements OnInit {
       estado: this.estadoSeleccionado,
       resolucion: this.resolucion.trim(),
       accion: this.accionSolicitud,
-      codigoEntrega: this.codigoEntrega.trim()
-    }).subscribe({
+      codigoEntrega: this.codigoEntrega.trim(),
+      nuevoEstado: this.accionSolicitud === 'CAMBIAR_ESTADO' ? this.estadoDestino : undefined
+    } as any).subscribe({
       next: (claim) => {
         this.claims = this.claims.map(item => item.idReclamo === claim.idReclamo ? claim : item);
         this.filtrarReclamos();
@@ -189,12 +197,14 @@ export class ProviderClaimsComponent implements OnInit {
           { value: 'MANTENER', label: 'Mantener el estado actual' },
           { value: 'AVANZAR', label: 'Avanzar al siguiente estado' },
           { value: 'RETROCEDER', label: 'Retroceder al estado anterior' },
+          { value: 'CAMBIAR_ESTADO', label: 'Pasar a otro estado' },
           { value: 'CANCELAR', label: 'Cancelar la solicitud' }
         ];
       case 'ENTREGA_INCOMPLETA':
         return [
           { value: 'MANTENER', label: 'Mantener el estado actual' },
           { value: 'RETROCEDER', label: 'Retroceder al estado anterior' },
+          { value: 'CAMBIAR_ESTADO', label: 'Pasar a otro estado' },
           { value: 'AVANZAR', label: 'Avanzar al siguiente estado' },
           { value: 'CANCELAR', label: 'Cancelar la solicitud' }
         ];
@@ -202,6 +212,7 @@ export class ProviderClaimsComponent implements OnInit {
         return [
           { value: 'MANTENER', label: 'Mantener el estado actual' },
           { value: 'RETROCEDER', label: 'Retroceder al estado anterior' },
+          { value: 'CAMBIAR_ESTADO', label: 'Pasar a otro estado' },
           { value: 'AVANZAR', label: 'Avanzar al siguiente estado' },
           { value: 'CANCELAR', label: 'Cancelar la solicitud' }
         ];
@@ -223,10 +234,32 @@ export class ProviderClaimsComponent implements OnInit {
     }
   }
 
+  /** Destinos permitidos al resolver un reclamo (mismos que valida el backend), sin el estado actual. */
+  getEstadosDestino(): { value: string; label: string }[] {
+    const actual = this.normalizar(this.selectedClaim?.estadoSolicitud)
+      .normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/^ENTREGADO$/, 'ENTREGADA');
+    return [
+      { value: 'EN_PREPARACION', label: 'En preparación (nuevo envío)' },
+      { value: 'EN_CAMINO', label: 'En camino' },
+      { value: 'ENTREGADA', label: 'Entregado' },
+      { value: 'COMPLETADA', label: 'Completada' }
+    ].filter(op => op.value !== actual);
+  }
+
+  /** El código solo se pide al entregar por primera vez (no si ya estaba Entregado/Completada). */
   debeSolicitarCodigoEntrega(): boolean {
-    return this.estadoSeleccionado === 'RESUELTO' || this.estadoSeleccionado === 'RECHAZADO'
-      ? this.accionSolicitud === 'AVANZAR' && this.normalizar(this.selectedClaim?.estadoSolicitud) === 'EN_CAMINO'
-      : false;
+    if (this.estadoSeleccionado !== 'RESUELTO' && this.estadoSeleccionado !== 'RECHAZADO') {
+      return false;
+    }
+    const actual = this.normalizar(this.selectedClaim?.estadoSolicitud);
+    const yaEntregada = ['ENTREGADA', 'ENTREGADO', 'COMPLETADA'].includes(actual);
+    if (this.accionSolicitud === 'AVANZAR') {
+      return actual === 'EN_CAMINO';
+    }
+    if (this.accionSolicitud === 'CAMBIAR_ESTADO') {
+      return ['ENTREGADA', 'COMPLETADA'].includes(this.estadoDestino) && !yaEntregada;
+    }
+    return false;
   }
 
   getClaimCode(claim: ProviderClaim | null | undefined): string {
@@ -342,6 +375,7 @@ export class ProviderClaimsComponent implements OnInit {
     this.resolucion = '';
     this.accionSolicitud = 'MANTENER';
     this.codigoEntrega = '';
+    this.estadoDestino = '';
     this.errorMessage = '';
   }
 

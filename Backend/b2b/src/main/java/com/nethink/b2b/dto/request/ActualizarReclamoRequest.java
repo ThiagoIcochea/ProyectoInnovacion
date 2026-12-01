@@ -6,6 +6,16 @@ public class ActualizarReclamoRequest {
     private String resolucion;
     private String accion;
     private String codigoEntrega;
+    /** Estado destino cuando la acción es CAMBIAR_ESTADO (p. ej. EN_PREPARACION para un nuevo envío). */
+    private String nuevoEstado;
+
+    public String getNuevoEstado() {
+        return nuevoEstado;
+    }
+
+    public void setNuevoEstado(String nuevoEstado) {
+        this.nuevoEstado = nuevoEstado;
+    }
 
     public String getEstado() {
         return estado;

@@ -248,12 +248,17 @@ public class ReclamoService {
         if ("AVANZAR".equals(accionNormalizada) || "RETROCEDER".equals(accionNormalizada)) {
             EstadoSolicitud nuevoEstadoSolicitud = resolverEstadoPorAccion(solicitud.getEstado(), accionNormalizada);
             if (nuevoEstadoSolicitud != null) {
-                if (nuevoEstadoSolicitud == EstadoSolicitud.ENTREGADA) {
-                    validarCodigoEntrega(solicitud, codigoEntrega);
-                    entregarReservaSiExiste(solicitud);
-                }
-                solicitud.setEstado(nuevoEstadoSolicitud);
+                moverEstadoPorReclamo(solicitud, nuevoEstadoSolicitud, codigoEntrega);
             }
+            return;
+        }
+
+        if ("CAMBIAR_ESTADO".equals(accionNormalizada)) {
+            EstadoSolicitud destino = parsearDestinoReclamo(nuevoEstado);
+            if (destino == solicitud.getEstado()) {
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "La solicitud ya está en ese estado.");
+            }
+            moverEstadoPorReclamo(solicitud, destino, codigoEntrega);
             return;
         }
 
@@ -293,6 +298,44 @@ public class ReclamoService {
                 // Se mantiene el estado anterior si llega uno no soportado.
             }
         }
+    }
+
+    /** Estados a los que el proveedor puede llevar el pedido al resolver un reclamo. */
+    public static final java.util.List<EstadoSolicitud> DESTINOS_RECLAMO = java.util.List.of(
+            EstadoSolicitud.EN_PREPARACION, EstadoSolicitud.EN_CAMINO, EstadoSolicitud.ENTREGADA, EstadoSolicitud.COMPLETADA);
+
+    private EstadoSolicitud parsearDestinoReclamo(String valor) {
+        if (valor == null || valor.isBlank()) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Selecciona el estado al que pasará la solicitud.");
+        }
+        try {
+            EstadoSolicitud destino = EstadoSolicitud.valueOf(valor.trim().toUpperCase().replace(' ', '_'));
+            if (!DESTINOS_RECLAMO.contains(destino)) {
+                throw new IllegalArgumentException();
+            }
+            return destino;
+        } catch (IllegalArgumentException e) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Estado destino no permitido para un reclamo.");
+        }
+    }
+
+    /**
+     * El código de recepción solo se exige cuando el pedido se entrega por primera vez
+     * (pasa a Entregado desde un estado previo a la entrega). Volver de Completada a
+     * Entregado no lo pide. Al regresar a En preparación / En camino (nuevo envío) se
+     * limpia la fecha de entrega para que el autocompletado no lo cierre.
+     */
+    private void moverEstadoPorReclamo(Solicitud solicitud, EstadoSolicitud destino, String codigoEntrega) {
+        EstadoSolicitud actual = solicitud.getEstado();
+        boolean yaEntregada = actual == EstadoSolicitud.ENTREGADA || actual == EstadoSolicitud.COMPLETADA;
+        if ((destino == EstadoSolicitud.ENTREGADA || destino == EstadoSolicitud.COMPLETADA) && !yaEntregada) {
+            validarCodigoEntrega(solicitud, codigoEntrega);
+            entregarReservaSiExiste(solicitud);
+        }
+        if (destino == EstadoSolicitud.EN_PREPARACION || destino == EstadoSolicitud.EN_CAMINO) {
+            solicitud.setFechaEntrega(null);
+        }
+        solicitud.setEstado(destino);
     }
 
     private void validarCodigoEntrega(Solicitud solicitud, String codigoIngresado) {
@@ -417,6 +460,7 @@ public class ReclamoService {
             case "PAGO_VALIDANDO" -> "PAGO_VALIDANDO";
             case "AVANZAR", "AVANZAR_ESTADO", "SIGUIENTE_ESTADO" -> "AVANZAR";
             case "RETROCEDER", "RETROCEDER_ESTADO", "ESTADO_ANTERIOR" -> "RETROCEDER";
+            case "CAMBIAR_ESTADO", "OTRO_ESTADO" -> "CAMBIAR_ESTADO";
             default -> normalizado;
         };
     }
@@ -501,9 +545,6 @@ public class ReclamoService {
         reclamo.setEstado(nuevoEstado);
         reclamo.setResolucion(request.getResolucion());
 
-        if (request != null && "RESUELTO".equals(nuevoEstado) && "AVANZAR".equals(normalizarAccion(request.getAccion(), reclamo.getTipo()))) {
-            solicitudRepository.findById(reclamo.getIdSolicitud()).ifPresent(solicitud -> validarCodigoEntrega(solicitud, request.getCodigoEntrega()));
-        }
 
         if ("RESUELTO".equals(nuevoEstado) || "RECHAZADO".equals(nuevoEstado)) {
             reclamo.setFechaResolucion(LocalDateTime.now());
@@ -515,8 +556,19 @@ public class ReclamoService {
         solicitudRepository.findById(reclamo.getIdSolicitud())
                 .ifPresent(solicitud -> {
                     if ("RESUELTO".equals(nuevoEstado) || "RECHAZADO".equals(nuevoEstado)) {
-                        aplicarAccionSolicitud(solicitud, normalizarTipoNegocio(reclamo.getTipo()), request.getAccion(), null, request.getResolucion(), request.getCodigoEntrega());
+                        EstadoSolicitud antes = solicitud.getEstado();
+                        aplicarAccionSolicitud(solicitud, normalizarTipoNegocio(reclamo.getTipo()), request.getAccion(), request.getNuevoEstado(), request.getResolucion(), request.getCodigoEntrega());
                         solicitudRepository.save(solicitud);
+                        if (solicitud.getEstado() != antes) {
+                            // El seguimiento del cliente muestra el nuevo estado (p. ej. vuelve a En preparación).
+                            SolicitudHistorial cambio = new SolicitudHistorial();
+                            cambio.setSolicitud(solicitud);
+                            cambio.setIdUsuario(idUsuario);
+                            cambio.setEstado(solicitud.getEstado().name());
+                            cambio.setDescripcion("Estado actualizado al resolver el reclamo #" + reclamo.getIdReclamo());
+                            cambio.setFecha(LocalDateTime.now());
+                            historialRepository.save(cambio);
+                        }
                     }
                     guardarHistorialReclamo(
                             solicitud,
