@@ -212,6 +212,8 @@
                 </select>
               </ng-container>
 
+              <p class="reenvio-hint" *ngIf="esReenvio()">Se generará un nuevo código de recepción para el reenvío y el cliente lo verá en su seguimiento.</p>
+
               <label for="codigoEntrega" *ngIf="debeSolicitarCodigoEntrega()">Código de entrega</label>
               <input
                 id="codigoEntrega"

@@ -472,3 +472,14 @@
 }
 
 
+
+.reenvio-hint {
+  margin: 0.25rem 0 0.5rem;
+  padding: 0.6rem 0.75rem;
+  border-radius: 10px;
+  border-left: 3px solid var(--theme-accent);
+  background: var(--theme-surface-soft);
+  color: var(--theme-text-secondary);
+  font-size: 0.86rem;
+  overflow-wrap: anywhere;
+}

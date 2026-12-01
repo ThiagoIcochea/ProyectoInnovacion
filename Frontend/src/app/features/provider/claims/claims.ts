@@ -246,6 +246,16 @@ export class ProviderClaimsComponent implements OnInit {
     ].filter(op => op.value !== actual);
   }
 
+  /** Reenvío: el pedido ya se entregó y vuelve a En preparación o En camino → nuevo código. */
+  esReenvio(): boolean {
+    const actual = this.normalizar(this.selectedClaim?.estadoSolicitud).normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    const yaEntregada = ['ENTREGADA', 'ENTREGADO', 'COMPLETADA'].includes(actual);
+    const destino = this.accionSolicitud === 'CAMBIAR_ESTADO' ? this.estadoDestino
+      : this.accionSolicitud === 'RETROCEDER' && actual === 'ENTREGADO' ? 'EN_CAMINO'
+      : this.accionSolicitud === 'RETROCEDER' && actual === 'ENTREGADA' ? 'EN_CAMINO' : '';
+    return yaEntregada && ['EN_PREPARACION', 'EN_CAMINO'].includes(destino);
+  }
+
   /** El código solo se pide al entregar por primera vez (no si ya estaba Entregado/Completada). */
   debeSolicitarCodigoEntrega(): boolean {
     if (this.estadoSeleccionado !== 'RESUELTO' && this.estadoSeleccionado !== 'RECHAZADO') {
