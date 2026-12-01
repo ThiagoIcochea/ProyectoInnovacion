@@ -1415,14 +1415,13 @@ private void validarDecisionPedido(Solicitud sol, Usuario usuario) {
     }
 }
 
-/** Flujo logístico del proveedor: pagado → preparación → (espera) → en camino → entregado / no entregado. */
+/** Flujo logístico del proveedor (igual que la web): pagado → en preparación → en camino → entregado. */
 public static java.util.Set<EstadoSolicitud> siguientesEstadosProveedor(EstadoSolicitud actual) {
     if (actual == null) return java.util.EnumSet.noneOf(EstadoSolicitud.class);
     return switch (actual) {
-        case PAGADA, CONFIRMADA -> java.util.EnumSet.of(EstadoSolicitud.EN_PREPARACION);
-        case EN_PREPARACION -> java.util.EnumSet.of(EstadoSolicitud.ESPERANDO_ENVIO, EstadoSolicitud.EN_CAMINO);
-        case ESPERANDO_ENVIO -> java.util.EnumSet.of(EstadoSolicitud.EN_CAMINO);
-        case EN_CAMINO -> java.util.EnumSet.of(EstadoSolicitud.ENTREGADA, EstadoSolicitud.NO_ENTREGADA);
+        case PAGADA -> java.util.EnumSet.of(EstadoSolicitud.EN_PREPARACION);
+        case EN_PREPARACION -> java.util.EnumSet.of(EstadoSolicitud.EN_CAMINO);
+        case EN_CAMINO -> java.util.EnumSet.of(EstadoSolicitud.ENTREGADA);
         default -> java.util.EnumSet.noneOf(EstadoSolicitud.class);
     };
 }
