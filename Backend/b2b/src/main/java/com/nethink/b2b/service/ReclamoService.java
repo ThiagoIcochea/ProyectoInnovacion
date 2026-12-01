@@ -34,6 +34,11 @@ import org.springframework.web.server.ResponseStatusException;
 @Service
 public class ReclamoService {
 
+    @org.springframework.beans.factory.annotation.Autowired
+    @org.springframework.context.annotation.Lazy
+    private SolicitudService solicitudService;
+
+
     private static final List<String> ESTADOS_RECLAMO = List.of(
             "ABIERTO",
             "EN_REVISION",
@@ -332,10 +337,24 @@ public class ReclamoService {
             validarCodigoEntrega(solicitud, codigoEntrega);
             entregarReservaSiExiste(solicitud);
         }
+        boolean reenvio = yaEntregada && (destino == EstadoSolicitud.EN_PREPARACION || destino == EstadoSolicitud.EN_CAMINO);
         if (destino == EstadoSolicitud.EN_PREPARACION || destino == EstadoSolicitud.EN_CAMINO) {
             solicitud.setFechaEntrega(null);
         }
+        if (reenvio) {
+            // El código anterior ya se usó en la primera entrega: el nuevo envío lleva uno nuevo.
+            solicitud.setCodigoRecepcion(solicitudService.nuevoCodigoRecepcion());
+        }
         solicitud.setEstado(destino);
+        if (reenvio && destino == EstadoSolicitud.EN_CAMINO) {
+            try {
+                solicitudService.notificarReenvioEnCamino(solicitud,
+                        solicitud.getProveedor() != null && solicitud.getProveedor().getUsuario() != null
+                                ? solicitud.getProveedor().getUsuario().getIdUsuario() : null);
+            } catch (Exception ignored) {
+                // El aviso es informativo; el código ya está disponible en el seguimiento.
+            }
+        }
     }
 
     private void validarCodigoEntrega(Solicitud solicitud, String codigoIngresado) {

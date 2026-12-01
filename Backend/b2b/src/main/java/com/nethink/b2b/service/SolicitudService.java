@@ -1426,6 +1426,16 @@ public static java.util.Set<EstadoSolicitud> siguientesEstadosProveedor(EstadoSo
     };
 }
 
+/** Reenvío por reclamo: avisa al cliente (SMS "en camino") con el nuevo código de recepción. */
+public void notificarReenvioEnCamino(Solicitud solicitud, Integer idUsuario) {
+    notificarPedidoEnCamino(solicitud, null, idUsuario);
+}
+
+/** Genera un código de recepción nuevo y único (se usa en reenvíos). */
+public String nuevoCodigoRecepcion() {
+    return generarCodigoRecepcion();
+}
+
 private void notificarPedidoEnCamino(Solicitud solicitud, HttpServletRequest req, Integer idUsuario) {
     if (solicitud == null || solicitud.getUsuario() == null) {
         return;
